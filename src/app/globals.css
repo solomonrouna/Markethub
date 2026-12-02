@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #172B45;
+  --color-ivory: #F5F0E6;
+  --color-ivory-deep: #EADFC8;
+  --color-gold: #C5A15A;
+  --color-gold-text: #6B4F12;
+  --color-slate-ink: #292D32;
+  --color-muted: #5F646B;
+  --color-line: #D9D2C3;
+  --color-field: #8F8877;
+  --color-card: #FFFFFF;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-display: var(--font-dm-serif), Georgia, serif;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-slate-ink);
+}
