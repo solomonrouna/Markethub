@@ -1,18 +1,15 @@
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
+import { BrandLockup } from "@/components/BrandLockup";
 import { Input } from "@/components/Input";
 import { Button } from "@/components/Button";
 import { GoogleIcon } from "@/components/GoogleIcon";
 
 export default function SignUpPage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col px-6 py-8">
-      <header className="flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <Logo size={36} />
-          <span className="text-xl font-bold tracking-tight text-navy">
-            MarketHub
-          </span>
+    <div className="flex flex-1 flex-col">
+      <header className="flex items-center justify-between lg:justify-end">
+        <div className="lg:hidden">
+          <BrandLockup size={36} />
         </div>
         <Link
           href="/login"
@@ -65,6 +62,6 @@ export default function SignUpPage() {
           Log In
         </Link>
       </p>
-    </main>
+    </div>
   );
 }

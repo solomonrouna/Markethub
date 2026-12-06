@@ -1,16 +1,22 @@
-import { Logo } from "@/components/Logo";
-import { Input } from "@/components/Input";
-import { Button } from "@/components/Button";
+import { BrandLockup } from "@/components/BrandLockup";
+import { ButtonLink } from "@/components/Button";
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-md px-6 py-16">
-      <Logo size={48} />
-      <div className="mt-8 flex flex-col gap-4">
-        <Input label="Email address" type="email" placeholder="you@example.com" />
-        <Input label="Password" type="password" hint="At least 8 characters" />
-        <Input label="Phone number" type="tel" error="Enter a valid phone number" />
-        <Button>Create Account</Button>
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
+      <BrandLockup size={52} />
+      <div className="mb-5 mt-8 h-[3px] w-9 rounded-full bg-gold" />
+      <h1 className="font-display text-5xl leading-[1.05] tracking-tight text-navy">
+        Shop. Sell. Grow.
+      </h1>
+      <p className="mt-4 text-base leading-relaxed text-muted">
+        One account to shop and sell.
+      </p>
+      <div className="mt-8 flex flex-col gap-3">
+        <ButtonLink href="/signup">Create Account</ButtonLink>
+        <ButtonLink href="/login" variant="outline">
+          Log In
+        </ButtonLink>
       </div>
     </main>
   );
