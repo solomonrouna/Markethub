@@ -1,7 +1,7 @@
 import { useId } from "react";
-import type { InputHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 
-type InputProps = InputHTMLAttributes<HTMLInputElement> & {
+type InputProps = ComponentProps<"input"> & {
   label: string;
   hint?: string;
   error?: string;

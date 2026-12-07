@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Serif_Display, Plus_Jakarta_Sans } from "next/font/google";
-import { ConvexClientProvider } from "./ConvexClientProvider";
+import { Suspense } from "react";
+import { ConvexAuthNextjsServerProvider } from "@/lib/convexAuth";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -25,8 +26,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${jakarta.variable} ${dmSerif.variable} antialiased`}>
-        <ConvexClientProvider>{children}</ConvexClientProvider>
+        <Suspense>
+          <ConvexAuthNextjsServerProvider>{children}</ConvexAuthNextjsServerProvider>
+        </Suspense>
       </body>
     </html>
   );
-}
+} 
