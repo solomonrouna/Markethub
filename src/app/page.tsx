@@ -1,5 +1,4 @@
 import { BrandLockup } from "@/components/BrandLockup";
-import { ButtonLink } from "@/components/Button";
 import { AuthStatus } from "@/components/AuthStatus";
 
 export default function Home() {
@@ -14,10 +13,6 @@ export default function Home() {
         One account to shop and sell.
       </p>
       <div className="mt-8 flex flex-col gap-3">
-        <ButtonLink href="/signup">Create Account</ButtonLink>
-        <ButtonLink href="/login" variant="outline">
-          Log In
-        </ButtonLink>
         <AuthStatus />
       </div>
     </main>
