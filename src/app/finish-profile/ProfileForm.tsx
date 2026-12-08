@@ -1,6 +1,5 @@
 "use client";
-
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -33,12 +32,12 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>;
 
-export function ProfileForm() {
+export function ProfileForm({ initial }: { initial?: Values }) {
   const router = useRouter();
   const save = useMutation(api.profiles.saveMine);
   const [step, setStep] = useState(0);
   const { register, handleSubmit, trigger, setError, formState: { errors, isSubmitting } } =
-    useForm<Values>({ resolver: zodResolver(schema) });
+    useForm<Values>({ resolver: zodResolver(schema), defaultValues: initial });
 
   async function onSubmit(values: Values) {
     try {
@@ -53,8 +52,8 @@ export function ProfileForm() {
     }
   }
 
-  async function handleForm(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function handleForm(event: SubmitEvent<HTMLFormElement>) {
+  event.preventDefault();
     if (step === 2) return handleSubmit(onSubmit)();
     const fields: (keyof Values)[] = step === 0 ? ["intent"] : ["fullName", "username", "phone"];
     if (await trigger(fields)) setStep(step + 1);

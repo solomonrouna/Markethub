@@ -30,10 +30,11 @@ export function AuthStatus() {
     );
   }
 
-  return (
-    <div>
+    return (
+    <div className="flex flex-col gap-3">
       <p className="text-sm text-muted">You’re signed in.</p>
-      <Button variant="outline" className="mt-3" onClick={() => void signOut()}>
+      <ButtonLink href="/edit-profile">Edit profile</ButtonLink>
+      <Button variant="outline" onClick={() => void signOut()}>
         Sign out
       </Button>
     </div>
