@@ -1,5 +1,6 @@
 import { BrandLockup } from "@/components/BrandLockup";
 import { ButtonLink } from "@/components/Button";
+import { AuthStatus } from "@/components/AuthStatus";
 
 export default function Home() {
   return (
@@ -17,6 +18,7 @@ export default function Home() {
         <ButtonLink href="/login" variant="outline">
           Log In
         </ButtonLink>
+        <AuthStatus />
       </div>
     </main>
   );

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { BrandLockup } from "@/components/BrandLockup";
-import { Input } from "@/components/Input";
 import { Button } from "@/components/Button";
 import { GoogleIcon } from "@/components/GoogleIcon";
+import { LoginForm } from "./LoginForm";
 
 export default function LoginPage() {
   return (
@@ -27,22 +27,7 @@ export default function LoginPage() {
         <p className="mt-2 text-base text-muted">Shop. Sell. Grow.</p>
       </div>
 
-      <div className="mt-8 flex flex-col gap-4">
-        <Input label="Email address" type="email" autoComplete="email" placeholder="you@example.com" />
-        <Input label="Password" type="password" autoComplete="current-password" />
-      </div>
-
-      <div className="mt-4 flex items-center justify-between text-[13px]">
-        <label className="flex min-h-11 items-center gap-2.5">
-          <input type="checkbox" className="h-5 w-5 accent-navy" />
-          Remember me
-        </label>
-        <Link href="#" className="flex min-h-11 items-center font-semibold text-gold-text">
-          Forgot password?
-        </Link>
-      </div>
-
-      <Button className="mt-2">Log In</Button>
+      <LoginForm />
 
       <div className="my-5 flex items-center gap-3 text-[13px] text-muted">
         <div className="h-px flex-1 bg-line" />
