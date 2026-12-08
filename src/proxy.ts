@@ -1,7 +1,14 @@
-import { convexAuthNextjsProxy } from "@/lib/convexAuth";
+import { convexAuthNextjsProxy, nextjsProxyRedirect } from "@/lib/convexAuth";
 
-export default convexAuthNextjsProxy();
+const privatePages = ["/finish-profile"];
+
+export default convexAuthNextjsProxy(async (request, { isAuthenticated }) => {
+  const isPrivate = privatePages.includes(request.nextUrl.pathname);
+  if (isPrivate && !(await isAuthenticated())) {
+    return nextjsProxyRedirect(request, "/login");
+  }
+});
 
 export const config = {
-  matcher: ["/((?!auth(?:/|$)|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!auth/|_next/static|_next/image|favicon.ico).*)"],
 };
