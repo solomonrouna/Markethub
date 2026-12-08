@@ -7,19 +7,11 @@ import { SignupForm } from "./SignupForm";
 export default function SignUpPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex items-center justify-between lg:justify-end">
-        <div className="lg:hidden">
-          <BrandLockup size={36} />
-        </div>
-        <Link
-          href="/login"
-          className="flex min-h-11 items-center text-sm font-bold text-gold-text"
-        >
-          Log In
-        </Link>
-      </header>
+      <div className="lg:hidden">
+        <BrandLockup size={36} />
+      </div>
 
-      <div className="mt-10">
+      <div className="mt-6 lg:mt-0">
         <div className="mb-4 h-[3px] w-9 rounded-full bg-gold" />
         <h1 className="font-display text-4xl leading-[1.1] tracking-tight text-navy">
           Create your account
@@ -42,7 +34,7 @@ export default function SignUpPage() {
         Continue with Google
       </Button>
 
-      <p className="mt-auto pt-8 text-center text-sm">
+      <p className="pt-6 text-center text-sm">
         Already have an account?{" "}
         <Link href="/login" className="font-bold text-gold-text">
           Log In

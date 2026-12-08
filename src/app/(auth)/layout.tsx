@@ -6,30 +6,25 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-2">
-      <aside className="relative hidden overflow-hidden bg-ivory-deep lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:justify-between lg:self-start lg:p-14">
-        <div
-          aria-hidden="true"
-          className="absolute -right-32 -top-32 h-[28rem] w-[28rem] rounded-full bg-ivory/60"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute -bottom-40 -left-24 h-[24rem] w-[24rem] rounded-full bg-gold/15"
-        />
-        <div className="relative">
-          <BrandLockup size={44} />
-        </div>
-        <div className="relative">
-          <div className="mb-5 h-[3px] w-9 rounded-full bg-gold" />
-          <p className="font-display text-6xl leading-[1.02] tracking-tight text-navy">
-            Shop. Sell. Grow.
-          </p>
-          <p className="mt-5 max-w-sm text-lg leading-relaxed text-muted">
-            Discover amazing products or grow your business with us.
-          </p>
-        </div>
-      </aside>
-      <main className="mx-auto flex min-h-screen w-full max-w-md flex-col px-6 py-8 lg:max-w-lg lg:px-12">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-10">
+      <div
+        aria-hidden="true"
+        className="absolute -left-32 -top-32 h-[26rem] w-[26rem] rounded-full bg-gold"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute -bottom-40 -right-24 h-[30rem] w-[30rem] rounded-full bg-gold"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute -bottom-20 -left-20 h-56 w-56 rounded-full bg-navy"
+      />
+
+      <div className="relative mb-6 hidden lg:block">
+        <BrandLockup size={44} />
+      </div>
+
+      <main className="relative flex w-full max-w-md flex-col rounded-3xl border border-line bg-card p-6 shadow-xl sm:p-8">
         {children}
       </main>
     </div>

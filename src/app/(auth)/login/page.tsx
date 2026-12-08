@@ -7,19 +7,11 @@ import { LoginForm } from "./LoginForm";
 export default function LoginPage() {
   return (
     <div className="flex flex-1 flex-col">
-      <header className="flex items-center justify-between lg:justify-end">
-        <div className="lg:hidden">
-          <BrandLockup size={36} />
-        </div>
-        <Link
-          href="/signup"
-          className="flex min-h-11 items-center text-sm font-bold text-gold-text"
-        >
-          Sign Up
-        </Link>
-      </header>
+      <div className="lg:hidden">
+        <BrandLockup size={36} />
+      </div>
 
-      <div className="mt-10">
+      <div className="mt-6 lg:mt-0">
         <div className="mb-4 h-[3px] w-9 rounded-full bg-gold" />
         <h1 className="font-display text-4xl leading-[1.1] tracking-tight text-navy">
           Welcome to Market<span className="text-gold-text">Hub</span>
@@ -40,7 +32,7 @@ export default function LoginPage() {
         Continue with Google
       </Button>
 
-      <p className="mt-auto pt-8 text-center text-sm">
+      <p className="pt-6 text-center text-sm">
         Don’t have an account?{" "}
         <Link href="/signup" className="font-bold text-gold-text">
           Sign Up
