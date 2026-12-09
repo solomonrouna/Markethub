@@ -1,24 +1,36 @@
-import { BrandLockup } from "@/components/BrandLockup";
-import { AuthStatus } from "@/components/AuthStatus";
-import { ModeSwitch } from "@/components/ModeSwitch";
+import { TopBar } from "@/components/TopBar";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-6 py-16">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <BrandLockup size={52} />
-        <ModeSwitch active="shop" />
-      </div>
-      <div className="mb-5 mt-8 h-[3px] w-9 rounded-full bg-gold" />
-      <h1 className="font-display text-5xl leading-[1.05] tracking-tight text-navy">
-        Shop. Sell. Grow.
-      </h1>
-      <p className="mt-4 text-base leading-relaxed text-muted">
-        One account to shop and sell.
-      </p>
-      <div className="mt-8 flex flex-col gap-3">
-        <AuthStatus />
-      </div>
+    <main className="mx-auto min-h-screen w-full max-w-4xl px-5 py-8">
+      <TopBar active="shop" />
+
+      <input
+        type="search"
+        disabled
+        aria-label="Search"
+        placeholder="Search products and stores (coming soon)"
+        className="mt-6 w-full rounded-full border border-line bg-ivory-deep px-5 py-3"
+      />
+
+      <section className="mt-6 rounded-3xl bg-gold p-6 sm:p-10">
+        <h1 className="font-display text-4xl text-navy sm:text-5xl">Shop. Sell. Grow.</h1>
+        <p className="mt-2 text-navy">One account to shop and sell.</p>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="font-display text-2xl text-navy">For you</h2>
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {[1, 2, 3, 4, 5, 6].map((n) => (
+            <div key={n} aria-hidden="true" className="rounded-2xl border border-dashed border-line p-3">
+              <div className="aspect-square rounded-xl bg-ivory-deep" />
+              <div className="mt-3 h-3 w-3/4 rounded bg-ivory-deep" />
+              <div className="mt-2 h-3 w-1/3 rounded bg-ivory-deep" />
+            </div>
+          ))}
+        </div>
+        <p className="mt-4 text-center text-muted">No products yet. Stores are coming soon.</p>
+      </section>
     </main>
   );
 }
