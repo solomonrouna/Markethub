@@ -1,7 +1,6 @@
 import { convexAuthNextjsProxy, nextjsProxyRedirect } from "@/lib/convexAuth";
 
-const privatePages = ["/finish-profile", "/edit-profile"];
-
+const privatePages = ["/finish-profile", "/edit-profile", "/business"];
 export default convexAuthNextjsProxy(async (request, { isAuthenticated }) => {
   const isPrivate = privatePages.includes(request.nextUrl.pathname);
   if (isPrivate && !(await isAuthenticated())) {
