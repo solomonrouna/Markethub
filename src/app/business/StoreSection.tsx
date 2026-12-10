@@ -29,6 +29,7 @@ function Greeting() {
 
 function StoreCard() {
   const store = useQuery(api.stores.getMine);
+  const logoUrl = useQuery(api.stores.getMyLogoUrl);
   const card = "mt-5 rounded-3xl border border-line bg-card p-5 shadow-sm";
 
   if (store === undefined) {
@@ -52,9 +53,16 @@ function StoreCard() {
   return (
     <section className={card}>
       <div className="flex items-center gap-4">
-        <div aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-navy text-lg font-bold text-gold">
-          {initials}
-        </div>
+        {logoUrl === undefined ? (
+          <div aria-hidden="true" className="size-14 shrink-0 animate-pulse rounded-2xl bg-ivory-deep" />
+        ) : logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logoUrl} alt={`${store.name} logo`} className="size-14 shrink-0 rounded-2xl object-cover" />
+        ) : (
+          <div aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-navy text-lg font-bold text-gold">
+            {initials}
+          </div>
+        )}
         <div className="min-w-0">
           <h2 className="break-words font-display text-2xl text-navy">{store.name}</h2>
           <p className="text-sm text-muted">{store.city}, {store.state}</p>

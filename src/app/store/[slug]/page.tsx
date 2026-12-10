@@ -67,12 +67,26 @@ async function StoreDetails({ params }: Props) {
     );
   }
 
+  const initials = store.name.split(" ").filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
+
   return (
     <>
       <div className="rounded-3xl border border-line bg-card p-6">
-        <h1 className="font-display text-3xl text-navy">{store.name}</h1>
-        <p className="mt-1 text-sm text-muted">{store.city}, {store.state}</p>
-        <p className="mt-4 text-slate-ink">{store.description}</p>
+        <div className="flex items-center gap-4">
+          {store.logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={store.logoUrl} alt={`${store.name} logo`} className="size-16 shrink-0 rounded-2xl object-cover" />
+          ) : (
+            <div aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-navy text-xl font-bold text-gold">
+              {initials}
+            </div>
+          )}
+          <div className="min-w-0">
+            <h1 className="break-words font-display text-3xl text-navy">{store.name}</h1>
+            <p className="mt-1 text-sm text-muted">{store.city}, {store.state}</p>
+          </div>
+        </div>
+        <p className="mt-4 break-words text-slate-ink">{store.description}</p>
       </div>
       <p className="rounded-3xl border border-dashed border-field p-6 text-center text-muted">
         No products yet.
