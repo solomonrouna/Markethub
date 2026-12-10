@@ -22,19 +22,24 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>;
 
-export function CreateStoreForm() {
+export function CreateStoreForm({ initial }: { initial?: Values }) {
   const router = useRouter();
   const create = useMutation(api.stores.create);
+  const update = useMutation(api.stores.update);
+  const isEditing = initial !== undefined;
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } =
-    useForm<Values>({ resolver: zodResolver(schema) });
+    useForm<Values>({ resolver: zodResolver(schema), defaultValues: initial });
 
   async function onSubmit(values: Values) {
     try {
-      const { error } = await create(values);
+      const { name, description, state, city } = values;
+      const { error } = isEditing
+        ? await update({ name, description, state, city })
+        : await create(values);
       if (error === null) router.push("/business");
       else if (error === "ALREADY_HAS_STORE") setError("root.server", { message: "You already have a store. Each account can have one store for now." });
       else if (error === "SLUG_TAKEN") setError("slug", { message: "That link name is taken." });
-      else setError("root.server", { message: "We couldn’t create your store. Check your details." });
+      else setError("root.server", { message: "We couldn’t save your store. Check your details." });
     } catch {
       setError("root.server", { message: "Something went wrong. Please try again." });
     }
@@ -43,7 +48,13 @@ export function CreateStoreForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
       <Input label="Store name" error={errors.name?.message} {...register("name")} />
-      <Input label="Store link name" hint="Example: tweezy-gadgets" error={errors.slug?.message} {...register("slug")} />
+      {isEditing ? (
+        <p className="rounded-xl bg-ivory-deep p-3 text-sm text-muted">
+          Store link: /store/{initial.slug} (it can’t be changed)
+        </p>
+      ) : (
+        <Input label="Store link name" hint="You can’t change this later. Example: tweezy-gadgets" error={errors.slug?.message} {...register("slug")} />
+      )}
       <label className="flex flex-col gap-1 text-sm font-semibold text-navy">
         What do you sell?
         <textarea rows={4} className="rounded-xl border border-field bg-card p-3 font-normal" {...register("description")} />
@@ -60,7 +71,7 @@ export function CreateStoreForm() {
       <Input label="City or town" error={errors.city?.message} {...register("city")} />
       <p role="alert" className="text-sm text-danger">{errors.root?.server?.message}</p>
       <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Creating..." : "Create store"}
+        {isSubmitting ? "Saving..." : isEditing ? "Save changes" : "Create store"}
       </Button>
     </form>
   );

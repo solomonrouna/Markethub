@@ -4,32 +4,70 @@ import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 
 export function StoreSection() {
+  return (
+    <>
+      <Greeting />
+      <StoreCard />
+    </>
+  );
+}
+
+function Greeting() {
+  const profile = useQuery(api.profiles.getMine);
+  const firstName = profile?.fullName.trim().split(" ")[0];
+
+  return (
+    <div className="mt-8">
+      <h1 className="break-words font-display text-3xl text-navy">
+        {firstName ? `Welcome, ${firstName}` : "Welcome"}
+      </h1>
+      <p className="mt-1 text-muted">Here’s your store today.</p>
+    </div>
+  );
+}
+
+function StoreCard() {
   const store = useQuery(api.stores.getMine);
-  const box = "mt-6 rounded-3xl bg-ivory-deep p-6 text-center";
+  const card = "mt-5 rounded-3xl border border-line bg-card p-5 shadow-sm";
 
   if (store === undefined) {
-    return <section className={`${box} h-36 animate-pulse`} />;
+    return <section className={`${card} h-48 animate-pulse bg-ivory-deep`} />;
   }
 
   if (store === null) {
     return (
-      <section className={box}>
+      <section className={card}>
         <h2 className="font-display text-2xl text-navy">No store yet</h2>
-        <Link href="/create-store" className="mt-4 inline-block rounded-full bg-gold px-6 py-3 font-bold text-navy">
+        <p className="mt-1 text-muted">Create one to start selling.</p>
+        <Link href="/create-store" className="mt-4 block rounded-full bg-gold py-3 text-center font-bold text-navy">
           Create your store
         </Link>
       </section>
     );
   }
 
+  const initials = store.name.split(" ").filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
+
   return (
-    <section className={box}>
-      <h2 className="font-display text-2xl text-navy">{store.name}</h2>
-      <p className="mt-2 text-muted">{store.description}</p>
-      <p className="mt-2 text-sm text-muted">{store.city}, {store.state}</p>
-      <Link href={`/store/${store.slug}`} className="mt-4 inline-block rounded-full bg-gold px-6 py-3 font-bold text-navy">
-        View my store
-      </Link>
+    <section className={card}>
+      <div className="flex items-center gap-4">
+        <div aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-navy text-lg font-bold text-gold">
+          {initials}
+        </div>
+        <div className="min-w-0">
+          <h2 className="break-words font-display text-2xl text-navy">{store.name}</h2>
+          <p className="text-sm text-muted">{store.city}, {store.state}</p>
+        </div>
+      </div>
+      <p className="mt-4 break-words text-slate-ink">{store.description}</p>
+      <div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-4">
+        <Link href={`/store/${store.slug}`} className="rounded-full bg-gold py-3 text-center text-sm font-bold text-navy">
+          View my store
+        </Link>
+        <Link href="/edit-store" className="rounded-full border border-navy py-3 text-center text-sm font-bold text-navy">
+          Edit store
+        </Link>
+      </div>
     </section>
   );
 }
