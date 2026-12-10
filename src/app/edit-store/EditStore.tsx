@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import { CreateStoreForm } from "../create-store/CreateStoreForm";
+import { LogoUpload } from "./LogoUpload";
 
 export function EditStore() {
   const store = useQuery(api.stores.getMine);
@@ -30,5 +31,10 @@ export function EditStore() {
   }
 
   const { name, slug, description, state, city } = store;
-  return <CreateStoreForm initial={{ name, slug, description, state, city }} />;
+  return (
+    <>
+      <LogoUpload />
+      <CreateStoreForm initial={{ name, slug, description, state, city }} />
+    </>
+  );
 }

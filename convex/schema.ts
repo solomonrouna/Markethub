@@ -21,7 +21,9 @@ export default defineSchema({
     description: v.string(),
     state: v.string(),
     city: v.string(),
+    logoId: v.optional(v.id("_storage")),
   })
     .index("by_ownerId", ["ownerId"])
-    .index("by_slug", ["slug"]),
+    .index("by_slug", ["slug"])
+    .index("by_logoId", ["logoId"]),
 });
