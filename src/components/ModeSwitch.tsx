@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -16,6 +15,11 @@ export function ModeSwitch({ active }: { active: "shop" | "sell" }) {
 
   return (
     <nav aria-label="Mode" className="inline-flex rounded-full bg-ivory-deep p-1">
+      {profile.intent === "sell" && (
+        <Link href="/" className={`${tab} ${active === "shop" ? on : "text-navy"}`}>
+          Home
+        </Link>
+      )}
       {profile.intent !== "sell" && (
         <Link href="/" className={`${tab} ${active === "shop" ? on : "text-navy"}`}>
           Shop

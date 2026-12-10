@@ -18,7 +18,6 @@ export function TopBar({ active }: { active: "shop" | "sell" }) {
   useEffect(() => {
     if (!isAuthenticated || profile === undefined) return;
     if (profile === null) router.replace("/finish-profile");
-    else if (profile.intent === "sell" && active === "shop") router.replace("/business");
     else if (profile.intent === "shop" && active === "sell") router.replace("/");
   }, [isAuthenticated, profile, active, router]);
 
