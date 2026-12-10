@@ -1,5 +1,6 @@
 import { TopBar } from "@/components/TopBar";
 import { StoreSection } from "./StoreSection";
+import { ReadyChecklist } from "./ReadyCheckList";
 
 const summary = [
   { label: "Sales", value: "₦0" },
@@ -11,9 +12,10 @@ export default function BusinessPage() {
   return (
     <main className="mx-auto min-h-screen w-full max-w-4xl px-5 py-8">
       <TopBar active="sell" />
-      
 
       <StoreSection />
+
+      <ReadyChecklist />
 
       <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-4">
         {summary.map((item) => (
