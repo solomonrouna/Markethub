@@ -1,4 +1,3 @@
-
 "use client";
 import Link from "next/link";
 import { useQuery } from "convex/react";
@@ -28,6 +27,9 @@ export function StoreSection() {
       <h2 className="font-display text-2xl text-navy">{store.name}</h2>
       <p className="mt-2 text-muted">{store.description}</p>
       <p className="mt-2 text-sm text-muted">{store.city}, {store.state}</p>
+      <Link href={`/store/${store.slug}`} className="mt-4 inline-block rounded-full bg-gold px-6 py-3 font-bold text-navy">
+        View my store
+      </Link>
     </section>
   );
 }

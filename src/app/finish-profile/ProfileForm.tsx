@@ -17,6 +17,7 @@ const choices = [
 ];
 
 const titles = ["How will you use MarketHub?", "Tell us about you", "Where are you?"];
+const editTitles = ["", "Your details", "Your location"];
 
 const schema = z.object({
   intent: z.enum(["shop", "sell", "both"], { error: "Pick one to continue." }),
@@ -34,7 +35,10 @@ type Values = z.infer<typeof schema>;
 export function ProfileForm({ initial }: { initial?: Values }) {
   const router = useRouter();
   const save = useMutation(api.profiles.saveMine);
-  const [step, setStep] = useState(0);
+  const isEditing = initial !== undefined;
+  const firstStep = isEditing ? 1 : 0;
+  const headings = isEditing ? editTitles : titles;
+  const [step, setStep] = useState(firstStep);
   const { register, handleSubmit, trigger, setError, formState: { errors, isSubmitting } } =
     useForm<Values>({ resolver: zodResolver(schema), defaultValues: initial });
 
@@ -52,7 +56,7 @@ export function ProfileForm({ initial }: { initial?: Values }) {
   }
 
   async function handleForm(event: SubmitEvent<HTMLFormElement>) {
-  event.preventDefault();
+    event.preventDefault();
     if (step === 2) return handleSubmit(onSubmit)();
     const fields: (keyof Values)[] = step === 0 ? ["intent"] : ["fullName", "username", "phone"];
     if (await trigger(fields)) setStep(step + 1);
@@ -61,12 +65,12 @@ export function ProfileForm({ initial }: { initial?: Values }) {
   return (
     <form onSubmit={handleForm} noValidate>
       <div className="flex gap-2" aria-hidden="true">
-        {titles.map((title, i) => (
-          <div key={title} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-gold" : "bg-ivory-deep"}`} />
+        {headings.slice(firstStep).map((title, i) => (
+          <div key={title} className={`h-1.5 flex-1 rounded-full ${i <= step - firstStep ? "bg-gold" : "bg-ivory-deep"}`} />
         ))}
       </div>
-      <p className="mt-4 text-sm text-muted">Step {step + 1} of 3</p>
-      <h1 className="mb-6 mt-1 font-display text-3xl text-navy">{titles[step]}</h1>
+      <p className="mt-4 text-sm text-muted">Step {step - firstStep + 1} of {3 - firstStep}</p>
+      <h1 className="mb-6 mt-1 font-display text-3xl text-navy">{headings[step]}</h1>
 
       <div className={step === 0 ? "flex flex-col gap-3" : "hidden"}>
         {choices.map((c) => (
@@ -99,11 +103,11 @@ export function ProfileForm({ initial }: { initial?: Values }) {
 
       <p role="alert" className="mt-3 text-sm text-danger">{errors.root?.server?.message}</p>
       <div className="mt-4 flex gap-3">
-        {step > 0 && (
+        {step > firstStep && (
           <Button type="button" variant="outline" onClick={() => setStep(step - 1)}>Back</Button>
         )}
         <Button type="submit" disabled={isSubmitting}>
-          {step < 2 ? "Continue" : isSubmitting ? "Saving..." : "Finish"}
+          {step < 2 ? "Continue" : isSubmitting ? "Saving..." : isEditing ? "Save changes" : "Finish"}
         </Button>
       </div>
     </form>

@@ -70,3 +70,23 @@ export const create = mutation({
     return { error: null };
   },
 });
+
+// Public: anyone can view a store, so return public details only
+export const getBySlug = query({
+  args: { slug: v.string() },
+  handler: async (ctx, args) => {
+    const store = await ctx.db
+      .query("stores")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug.toLowerCase()))
+      .unique();
+    if (store === null) return null;
+
+    return {
+      name: store.name,
+      slug: store.slug,
+      description: store.description,
+      state: store.state,
+      city: store.city,
+    };
+  },
+});
