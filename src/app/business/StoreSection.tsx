@@ -82,6 +82,7 @@ function CopyLink({ slug }: { slug: string }) {
     try {
       await navigator.clipboard.writeText(link);
       setMessage("Copied");
+      setTimeout(() => setMessage(""), 2000);
     } catch {
       setMessage(`Couldn’t copy. Copy it by hand: ${link}`);
     }
@@ -89,9 +90,15 @@ function CopyLink({ slug }: { slug: string }) {
 
   return (
     <div className="mt-3">
-      <button type="button" onClick={handleCopy} className="w-full rounded-full border border-line py-3 text-sm font-bold text-navy">
-        Copy store link
-      </button>
+      <div className="flex items-center justify-between gap-3 rounded-2xl bg-ivory-deep px-4 py-3">
+        <div className="min-w-0">
+          <p className="text-xs text-muted">Your store link</p>
+          <p className="truncate text-sm font-bold text-navy">/store/{slug}</p>
+        </div>
+        <button type="button" onClick={handleCopy} className="shrink-0 rounded-full border border-navy px-4 py-2 text-sm font-bold text-navy">
+          Copy
+        </button>
+      </div>
       <p aria-live="polite" className="mt-2 break-all text-center text-sm text-muted">
         {message}
       </p>
