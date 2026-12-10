@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 
@@ -68,6 +69,32 @@ function StoreCard() {
           Edit store
         </Link>
       </div>
+      <CopyLink slug={store.slug} />
     </section>
+  );
+}
+
+function CopyLink({ slug }: { slug: string }) {
+  const [message, setMessage] = useState("");
+
+  async function handleCopy() {
+    const link = `${window.location.origin}/store/${slug}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setMessage("Copied");
+    } catch {
+      setMessage(`Couldn’t copy. Copy it by hand: ${link}`);
+    }
+  }
+
+  return (
+    <div className="mt-3">
+      <button type="button" onClick={handleCopy} className="w-full rounded-full border border-line py-3 text-sm font-bold text-navy">
+        Copy store link
+      </button>
+      <p aria-live="polite" className="mt-2 break-all text-center text-sm text-muted">
+        {message}
+      </p>
+    </div>
   );
 }
