@@ -62,3 +62,22 @@ export const saveMine = mutation({
     return { error: null };
   },
 });
+
+export const enableBoth = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) return { error: "NOT_SIGNED_IN" as const };
+
+    const mine = await ctx.db
+      .query("profiles")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .unique();
+    if (mine === null) return { error: "NO_PROFILE" as const };
+
+    if (mine.intent !== "both") {
+      await ctx.db.patch("profiles", mine._id, { intent: "both" });
+    }
+    return { error: null };
+  },
+});

@@ -11,6 +11,7 @@
 import type * as auth from "../auth.js";
 import type * as health from "../health.js";
 import type * as profiles from "../profiles.js";
+import type * as stores from "../stores.js";
 import type * as users from "../users.js";
 
 import type {
@@ -23,6 +24,7 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   health: typeof health;
   profiles: typeof profiles;
+  stores: typeof stores;
   users: typeof users;
 }>;
 

@@ -14,4 +14,14 @@ export default defineSchema({
   })
     .index("by_userId", ["userId"])
     .index("by_username", ["username"]),
-})
+  stores: defineTable({
+    ownerId: v.id("users"),
+    name: v.string(),
+    slug: v.string(),
+    description: v.string(),
+    state: v.string(),
+    city: v.string(),
+  })
+    .index("by_ownerId", ["ownerId"])
+    .index("by_slug", ["slug"]),
+});

@@ -1,4 +1,5 @@
 import { TopBar } from "@/components/TopBar";
+import {StoreSection} from "./StoreSection";
 
 const summary = ["Sales", "Orders", "Products"];
 
@@ -19,16 +20,7 @@ export default function BusinessPage() {
         ))}
       </div>
 
-      <section className="mt-6 rounded-3xl bg-ivory-deep p-6 text-center">
-        <h2 className="font-display text-2xl text-navy">No store yet</h2>
-        <button
-          type="button"
-          disabled
-          className="mt-4 rounded-full bg-gold px-6 py-3 font-bold text-navy opacity-60"
-        >
-          Create your store (coming soon)
-        </button>
-      </section>
+     <StoreSection/>
     </main>
   );
 }
