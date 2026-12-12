@@ -175,3 +175,37 @@ export const listMine = query({
     );
   },
 });
+
+// PUBLIC: active products of one store, found by its link name (slug).
+// Anyone can call this, so it returns safe fields only.
+export const listByStoreSlug = query({
+  args: { slug: v.string() },
+  handler: async (ctx, args) => {
+    const store = await ctx.db
+      .query("stores")
+      .withIndex("by_slug", (q) => q.eq("slug", args.slug))
+      .unique();
+    if (store === null) return [];
+
+    const products = await ctx.db
+      .query("products")
+      .withIndex("by_storeId", (q) => q.eq("storeId", store._id))
+      .filter((q) => q.eq(q.field("status"), "active"))
+      .order("desc")
+      .take(100);
+
+    return await Promise.all(
+      products.map(async (p) => ({
+        _id: p._id,
+        name: p.name,
+        description: p.description,
+        priceKobo: p.priceKobo,
+        stock: p.stock,
+        imageUrl: p.imageId === undefined ? null : await ctx.storage.getUrl(p.imageId),
+      })),
+    );
+  },
+});
+
+
+

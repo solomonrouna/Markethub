@@ -13,6 +13,19 @@ const getStore = cache(async (slug: string) => {
   return fetchQuery(api.stores.getBySlug, { slug });
 });
 
+const getProducts = cache(async (slug: string) => {
+  await connection();
+  return fetchQuery(api.product.listByStoreSlug, { slug });
+});
+
+// Money is stored in kobo (whole numbers). Shoppers see naira.
+function formatNaira(priceKobo: number) {
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+  }).format(priceKobo / 100);
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const store = await getStore(slug);
@@ -67,6 +80,8 @@ async function StoreDetails({ params }: Props) {
     );
   }
 
+  const products = await getProducts(slug);
+
   const initials = store.name.split(" ").filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
 
   return (
@@ -88,9 +103,34 @@ async function StoreDetails({ params }: Props) {
         </div>
         <p className="mt-4 break-words text-slate-ink">{store.description}</p>
       </div>
-      <p className="rounded-3xl border border-dashed border-field p-6 text-center text-muted">
-        No products yet.
-      </p>
+
+      {products.length === 0 ? (
+        <p className="rounded-3xl border border-dashed border-field p-6 text-center text-muted">
+          No products yet.
+        </p>
+      ) : (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {products.map((product) => (
+            <li key={product._id} className="overflow-hidden rounded-2xl border border-line bg-card">
+              {product.imageUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={product.imageUrl} alt={product.name} className="aspect-square w-full object-cover" />
+              ) : (
+                <div aria-hidden="true" className="flex aspect-square w-full items-center justify-center bg-ivory-deep text-sm text-muted">
+                  No picture
+                </div>
+              )}
+              <div className="p-3">
+                <h2 className="break-words font-semibold text-slate-ink">{product.name}</h2>
+                <p className="mt-1 font-bold text-navy">{formatNaira(product.priceKobo)}</p>
+                {product.stock === 0 && (
+                  <p className="mt-1 text-sm text-danger">Sold out</p>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </>
   );
 }
