@@ -26,4 +26,16 @@ export default defineSchema({
     .index("by_ownerId", ["ownerId"])
     .index("by_slug", ["slug"])
     .index("by_logoId", ["logoId"]),
+  products: defineTable({
+    storeId: v.id("stores"),
+    name: v.string(),
+    description: v.string(),
+    priceKobo: v.number(),
+    stock: v.number(),
+    imageId: v.optional(v.id("_storage")),
+    status: v.union(v.literal("active"), v.literal("hidden")),
+  })
+    .index("by_storeId", ["storeId"])
+    .index("by_status", ["status"])
+    .index("by_imageId", ["imageId"]),
 });

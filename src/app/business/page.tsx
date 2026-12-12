@@ -1,29 +1,23 @@
 import { TopBar } from "@/components/TopBar";
-import { StoreSection } from "./StoreSection";
-import { ReadyChecklist } from "./ReadyCheckList";
-
-const summary = [
-  { label: "Sales", value: "₦0" },
-  { label: "Orders", value: "0" },
-  { label: "Products", value: "0" },
-];
+import { StoreBar } from "./StoreBar";
+import { StatBoxes } from "./StatBoxes";
+import { SetupProgress } from "./SetupProgress";
+import { ProductList } from "./ProductList";
 
 export default function BusinessPage() {
   return (
-    <main className="mx-auto min-h-screen w-full max-w-4xl px-5 py-8">
+    <main className="mx-auto min-h-screen w-full max-w-6xl px-5 py-8">
       <TopBar active="sell" />
 
-      <StoreSection />
+      <StoreBar />
 
-      <ReadyChecklist />
+      <StatBoxes />
 
-      <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-4">
-        {summary.map((item) => (
-          <div key={item.label} className="rounded-2xl border border-line bg-card p-3 sm:p-5">
-            <p className="text-sm text-muted">{item.label}</p>
-            <p className="mt-1 text-2xl font-bold text-navy">{item.value}</p>
-          </div>
-        ))}
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-4">
+        <div className="order-first mt-4 lg:order-last">
+          <SetupProgress />
+        </div>
+        <ProductList />
       </div>
     </main>
   );

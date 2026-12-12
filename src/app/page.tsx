@@ -2,7 +2,7 @@ import { TopBar } from "@/components/TopBar";
 
 export default function Home() {
   return (
-    <main className="mx-auto min-h-screen w-full max-w-4xl px-5 py-8">
+    <main className="mx-auto min-h-screen w-full max-w-6xl px-5 py-8">
       <TopBar active="shop" />
 
       <input
@@ -21,7 +21,7 @@ export default function Home() {
       <section className="mt-10">
         <h2 className="font-display text-2xl text-navy">For you</h2>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                    {[1, 2, 3, 4, 5, 6].map((n) => (
+          {[1, 2, 3, 4, 5, 6].map((n) => (
             <div key={n} aria-hidden="true" className="rounded-2xl border border-dashed border-line p-3">
               <div className="aspect-square rounded-xl bg-ivory-deep" />
               <div className="mt-3 h-3 w-3/4 rounded bg-ivory-deep" />

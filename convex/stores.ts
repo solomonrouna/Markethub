@@ -159,6 +159,13 @@ export const saveLogo = mutation({
       return { error: inUse._id === store._id ? null : "FILE_IN_USE" };
     }
 
+    // Never accept a file that a product picture already uses either
+    const usedByProduct = await ctx.db
+      .query("products")
+      .withIndex("by_imageId", (q) => q.eq("imageId", args.storageId))
+      .first();
+    if (usedByProduct !== null) return { error: "FILE_IN_USE" };
+
     const file = await ctx.db.system.get("_storage", args.storageId);
     if (file === null) return { error: "FILE_MISSING" };
 
