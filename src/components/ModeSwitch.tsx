@@ -5,8 +5,13 @@ import { useConvexAuth, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 
 export function ModeSwitch({ active }: { active: "shop" | "sell" }) {
-  const { isAuthenticated } = useConvexAuth();
+  const { isLoading, isAuthenticated } = useConvexAuth();
   const profile = useQuery(api.profiles.getMine, isAuthenticated ? {} : "skip");
+
+  // Still checking who you are: hold the space so the header does not jump
+  if (isLoading || (isAuthenticated && profile === undefined)) {
+    return <div aria-hidden="true" className="h-11 w-40 animate-pulse rounded-full bg-ivory-deep" />;
+  }
 
   if (!isAuthenticated || !profile) return null;
 

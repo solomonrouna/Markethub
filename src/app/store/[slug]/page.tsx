@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function StorePage({ params }: Props) {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-4 p-4">
+    <main className="mx-auto flex min-h-screen w-full max-w-6xl flex-col gap-4 px-4 py-8">
       <BackLink />
       <BrandLockup size={44} />
       <Suspense fallback={<StoreSkeleton />}>
@@ -109,7 +109,7 @@ async function StoreDetails({ params }: Props) {
           No products yet.
         </p>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {products.map((product) => (
             <li key={product._id} className="overflow-hidden rounded-2xl border border-line bg-card">
               {product.imageUrl ? (

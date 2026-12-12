@@ -118,7 +118,7 @@ export function ProductForm() {
         imageId,
       });
 
-      if (result.error === null) router.push("/business");
+      if (result.error === null) router.replace("/business");
       else setError("root.server", { message: serverErrors[result.error] ?? "We couldn’t save the product." });
     } catch {
       setError("root.server", { message: "Something went wrong. Please try again." });

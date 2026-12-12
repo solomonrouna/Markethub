@@ -36,7 +36,7 @@ export function CreateStoreForm({ initial }: { initial?: Values }) {
       const { error } = isEditing
         ? await update({ name, description, state, city })
         : await create(values);
-      if (error === null) router.push("/business");
+      if (error === null) router.replace("/business");
       else if (error === "ALREADY_HAS_STORE") setError("root.server", { message: "You already have a store. Each account can have one store for now." });
       else if (error === "SLUG_TAKEN") setError("slug", { message: "That link name is taken." });
       else setError("root.server", { message: "We couldn’t save your store. Check your details." });
