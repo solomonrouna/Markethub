@@ -31,10 +31,21 @@ const schema = z.object({
 
 type Values = z.infer<typeof schema>;
 
+// The product to edit. Leave it out to add a new product.
+export type ProductFormInitial = {
+  _id: Id<"products">;
+  name: string;
+  description: string;
+  priceKobo: number;
+  stock: number;
+  imageUrl: string | null;
+};
+
 // Plain words for each answer the backend can give
 const serverErrors: Record<string, string> = {
   NOT_SIGNED_IN: "Please sign in again.",
   NO_STORE: "Create your store before adding products.",
+  NOT_YOUR_PRODUCT: "That product isn’t in your store.",
   INVALID_DETAILS: "We couldn’t save the product. Check the details.",
   FILE_IN_USE: "That picture can’t be used. Choose a different one.",
   FILE_MISSING: "The picture upload didn’t finish. Please try again.",
@@ -42,10 +53,17 @@ const serverErrors: Record<string, string> = {
   WRONG_TYPE: "Use a JPG, PNG or WebP picture.",
 };
 
-export function ProductForm() {
+// Prices are stored in kobo. The seller types naira.
+function koboToNaira(kobo: number) {
+  return kobo % 100 === 0 ? String(kobo / 100) : (kobo / 100).toFixed(2);
+}
+
+export function ProductForm({ initial }: { initial?: ProductFormInitial }) {
   const router = useRouter();
+  const isEditing = initial !== undefined;
   const generateUploadUrl = useMutation(api.stores.generateUploadUrl);
   const createProduct = useMutation(api.product.create);
+  const updateProduct = useMutation(api.product.update);
 
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -54,7 +72,14 @@ export function ProductForm() {
   const { register, handleSubmit, setError, formState: { errors, isSubmitting } } =
     useForm<Values>({
       resolver: zodResolver(schema),
-      defaultValues: { name: "", description: "", price: "", stock: "" },
+      defaultValues: initial
+        ? {
+            name: initial.name,
+            description: initial.description,
+            price: koboToNaira(initial.priceKobo),
+            stock: String(initial.stock),
+          }
+        : { name: "", description: "", price: "", stock: "" },
     });
 
   // Free the preview picture from memory when it changes or the page closes
@@ -63,6 +88,9 @@ export function ProductForm() {
       if (preview) URL.revokeObjectURL(preview);
     };
   }, [preview]);
+
+  // A newly chosen picture wins. Otherwise show the product's current picture (when editing).
+  const shownPicture = preview ?? initial?.imageUrl ?? null;
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const chosen = e.target.files?.[0];
@@ -110,13 +138,17 @@ export function ProductForm() {
         imageId = body.storageId;
       }
 
-      const result = await createProduct({
+      const details = {
         name: values.name,
         description: values.description,
         priceKobo: Math.round(Number(values.price) * 100),
         stock: Number(values.stock),
         imageId,
-      });
+      };
+
+      const result = isEditing
+        ? await updateProduct({ productId: initial._id, ...details })
+        : await createProduct(details);
 
       if (result.error === null) router.replace("/business");
       else setError("root.server", { message: serverErrors[result.error] ?? "We couldn’t save the product." });
@@ -142,21 +174,21 @@ export function ProductForm() {
         <span className="text-sm font-semibold text-navy">Picture (optional)</span>
         <div className="flex items-center gap-4">
           <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-ivory-deep">
-            {preview ? (
+            {shownPicture ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={preview} alt="Chosen product picture" className="size-full object-cover" />
+              <img src={shownPicture} alt="Product picture" className="size-full object-cover" />
             ) : (
               <span className="px-2 text-center text-xs text-muted">No picture</span>
             )}
           </div>
           <div className="min-w-0">
             <label className="inline-block cursor-pointer rounded-full border border-navy px-4 py-2 text-sm font-bold text-navy focus-within:outline-2 focus-within:outline-offset-2">
-              {file ? "Change picture" : "Choose picture"}
+              {shownPicture ? "Change picture" : "Choose picture"}
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFile} className="sr-only" />
             </label>
             {file && (
               <button type="button" onClick={removeFile} className="ml-3 text-sm font-bold text-navy underline">
-                Remove
+                {isEditing ? "Keep old picture" : "Remove"}
               </button>
             )}
             <p className="mt-1 text-xs text-muted">JPG, PNG or WebP. Up to 2 MB.</p>
@@ -167,7 +199,7 @@ export function ProductForm() {
 
       <p role="alert" className="text-sm text-danger">{errors.root?.server?.message}</p>
       <Button type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "Saving..." : "Add product"}
+        {isSubmitting ? "Saving..." : isEditing ? "Save changes" : "Add product"}
       </Button>
     </form>
   );

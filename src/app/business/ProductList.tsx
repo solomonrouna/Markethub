@@ -1,9 +1,18 @@
 "use client";
+import { useState } from "react";
 import Link from "next/link";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
+import type { Id } from "../../../convex/_generated/dataModel";
 
 const LOW_STOCK = 3;
+
+// Plain words for each answer the backend can give
+const statusErrors: Record<string, string> = {
+  NOT_SIGNED_IN: "Please sign in again.",
+  NO_STORE: "Create your store first.",
+  NOT_YOUR_PRODUCT: "That product isn’t in your store.",
+};
 
 // Prices are stored in kobo. Show naira, and only show decimals when there are some.
 function formatNaira(kobo: number) {
@@ -16,7 +25,30 @@ function formatNaira(kobo: number) {
 
 export function ProductList() {
   const products = useQuery(api.product.listMine);
+  const setStatus = useMutation(api.product.setStatus);
+  const [busyId, setBusyId] = useState<Id<"products"> | null>(null);
+  const [statusMessage, setStatusMessage] = useState("");
   const count = products?.length ?? 0;
+
+  async function toggle(id: Id<"products">, current: "active" | "hidden", name: string) {
+    const next = current === "active" ? "hidden" : "active";
+    setBusyId(id);
+    setStatusMessage("");
+    try {
+      const result = await setStatus({ productId: id, status: next });
+      if (result.error !== null) {
+        setStatusMessage(statusErrors[result.error] ?? "We couldn’t update that product.");
+      } else {
+        setStatusMessage(
+          next === "hidden" ? `${name} is now hidden from shoppers.` : `${name} is now visible to shoppers.`,
+        );
+      }
+    } catch {
+      setStatusMessage("Something went wrong. Please try again.");
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   return (
     <section className="mt-4 rounded-3xl border border-line bg-card p-5">
@@ -33,6 +65,10 @@ export function ProductList() {
           Add product
         </Link>
       </div>
+
+      <p role="status" aria-live="polite" className="mt-3 text-sm text-slate-ink empty:hidden">
+        {statusMessage}
+      </p>
 
       {products === undefined ? (
         <>
@@ -80,6 +116,24 @@ export function ProductList() {
                 ) : (
                   <p className="mt-1 text-xs text-muted">{p.stock} in stock</p>
                 )}
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <Link
+                    href={`/edit-product/${p._id}`}
+                    aria-label={`Edit ${p.name}`}
+                    className="rounded-full border border-navy py-2 text-center text-sm font-bold text-navy hover:bg-ivory-deep"
+                  >
+                    Edit
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={busyId === p._id}
+                    onClick={() => void toggle(p._id, p.status, p.name)}
+                    aria-label={`${p.status === "hidden" ? "Show" : "Hide"} ${p.name}`}
+                    className="rounded-full border border-line py-2 text-sm font-bold text-navy hover:bg-ivory-deep disabled:opacity-50"
+                  >
+                    {busyId === p._id ? "Saving..." : p.status === "hidden" ? "Show" : "Hide"}
+                  </button>
+                </div>
               </div>
             </li>
           ))}

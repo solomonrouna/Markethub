@@ -176,6 +176,35 @@ export const listMine = query({
   },
 });
 
+// ONE of my products, for the edit page. The id comes from the web address, so it is text.
+// Returns null if it is not a real product id, does not exist, or is not in my store.
+export const getMineById = query({
+  args: { id: v.string() },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) return null;
+
+    const store = await getMyStore(ctx, userId);
+    if (store === null) return null;
+
+    const productId = ctx.db.normalizeId("products", args.id);
+    if (productId === null) return null;
+
+    const product = await ctx.db.get("products", productId);
+    if (product === null || product.storeId !== store._id) return null;
+
+    return {
+      _id: product._id,
+      name: product.name,
+      description: product.description,
+      priceKobo: product.priceKobo,
+      stock: product.stock,
+      status: product.status,
+      imageUrl: product.imageId === undefined ? null : await ctx.storage.getUrl(product.imageId),
+    };
+  },
+});
+
 // PUBLIC: active products of one store, found by its link name (slug).
 // Anyone can call this, so it returns safe fields only.
 export const listByStoreSlug = query({
@@ -206,6 +235,3 @@ export const listByStoreSlug = query({
     );
   },
 });
-
-
-
