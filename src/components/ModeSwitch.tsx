@@ -10,31 +10,23 @@ export function ModeSwitch({ active }: { active: "shop" | "sell" }) {
 
   // Still checking who you are: hold the space so the header does not jump
   if (isLoading || (isAuthenticated && profile === undefined)) {
-    return <div aria-hidden="true" className="h-11 w-40 animate-pulse rounded-full bg-ivory-deep" />;
+    return <div aria-hidden="true" className="h-11 w-full animate-pulse rounded-full bg-ivory-deep sm:w-40" />;
   }
 
-  if (!isAuthenticated || !profile) return null;
+  // Only people who use both sides get a switch. Everyone else has nothing to switch between.
+  if (!isAuthenticated || !profile || profile.intent !== "both") return null;
 
-  const tab = "rounded-full px-5 py-2 text-sm font-bold";
+  const tab = "flex-1 rounded-full px-5 py-2 text-center text-sm font-bold sm:flex-none";
   const on = "bg-navy text-ivory";
 
   return (
-    <nav aria-label="Mode" className="inline-flex rounded-full bg-ivory-deep p-1">
-      {profile.intent === "sell" && (
-        <Link href="/" className={`${tab} ${active === "shop" ? on : "text-navy"}`}>
-          Home
-        </Link>
-      )}
-      {profile.intent !== "sell" && (
-        <Link href="/" className={`${tab} ${active === "shop" ? on : "text-navy"}`}>
-          Shop
-        </Link>
-      )}
-      {profile.intent !== "shop" && (
-        <Link href="/business" className={`${tab} ${active === "sell" ? on : "text-navy"}`}>
-          Sell
-        </Link>
-      )}
+    <nav aria-label="Mode" className="flex w-full rounded-full bg-ivory-deep p-1 sm:inline-flex sm:w-auto">
+      <Link href="/" className={`${tab} ${active === "shop" ? on : "text-navy"}`}>
+        Shop
+      </Link>
+      <Link href="/business" className={`${tab} ${active === "sell" ? on : "text-navy"}`}>
+        Sell
+      </Link>
     </nav>
   );
 }
