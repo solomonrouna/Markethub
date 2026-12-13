@@ -17,7 +17,7 @@ export function ModeSwitch({ active }: { active: "shop" | "sell" }) {
   if (!isAuthenticated || !profile || profile.intent !== "both") return null;
 
   const tab = "flex-1 rounded-full px-5 py-2 text-center text-sm font-bold sm:flex-none";
-  const on = "bg-navy text-ivory";
+  const on = "bg-gold text-ivory";
 
   return (
     <nav aria-label="Mode" className="flex w-full rounded-full bg-ivory-deep p-1 sm:inline-flex sm:w-auto">

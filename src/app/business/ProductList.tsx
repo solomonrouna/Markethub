@@ -29,7 +29,7 @@ export function ProductList() {
             </p>
           )}
         </div>
-        <Link href="/add-product" className="rounded-full bg-gold px-4 py-2 text-sm font-bold text-navy">
+        <Link href="/add-product" className="rounded-full bg-gold px-4 py-2 text-sm font-bold text-ivory">
           Add product
         </Link>
       </div>
@@ -91,7 +91,7 @@ export function ProductList() {
             >
               <span
                 aria-hidden="true"
-                className="flex size-10 items-center justify-center rounded-full bg-gold text-2xl font-bold text-navy transition-transform group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                className="flex size-10 items-center justify-center rounded-full bg-gold text-2xl font-bold text-ivory transition-transform group-hover:scale-110 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               >
                 +
               </span>

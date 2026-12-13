@@ -14,8 +14,8 @@ export default function Home() {
       />
 
       <section className="mt-4 rounded-3xl bg-gold p-4 sm:p-6">
-        <h1 className="font-display text-2xl text-navy sm:text-4xl">Shop. Sell. Grow.</h1>
-        <p className="mt-1 text-sm text-navy sm:text-base">One account to shop and sell.</p>
+        <h1 className="font-display text-2xl text-ivory sm:text-4xl">Shop. Sell. Grow.</h1>
+        <p className="mt-1 text-sm text-ivory sm:text-base">One account to shop and sell.</p>
       </section>
 
       <section className="mt-10">

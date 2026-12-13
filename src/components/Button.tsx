@@ -5,7 +5,7 @@ const base =
   "flex h-[54px] w-full items-center justify-center gap-3 rounded-full text-base font-bold transition-opacity hover:opacity-90";
 
 const variants = {
-  primary: "bg-navy text-white",
+  primary: "bg-gold text-white",
   outline: "border border-field bg-transparent text-navy",
 };
 

@@ -61,7 +61,7 @@ export function SetupProgress() {
               <span
                 aria-hidden="true"
                 className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                  step.done ? "bg-gold text-navy" : "border border-line text-muted"
+                  step.done ? "bg-gold text-ivory" : "border border-line text-muted"
                 }`}
               >
                 {step.done ? "✓" : ""}

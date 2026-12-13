@@ -3,9 +3,12 @@
 @theme {
   --color-navy: #111111;
   --color-ivory: #ffffff;
-  --color-ivory-deep: #f1f2ec;
-  --color-gold: #c8f23a;
-  --color-gold-text: #3f5200;
+  --color-ivory-deep: #f1ecf7;
+  /* "gold" is the old name for the main accent. It is now plum. Rename later. */
+  --color-gold: #4c1d7a;
+  --color-gold-text: #4c1d7a;
+  /* The old lime, kept for the logo and the initials badge */
+  --color-brand-lime: #c8f23a;
   --color-slate-ink: #1c1c1c;
   --color-muted: #5c5f58;
   --color-line: #e6e6e1;

@@ -47,7 +47,7 @@ export function StoreBar() {
         <div className="mt-3 rounded-3xl border border-line bg-card p-5">
           <h2 className="font-display text-2xl text-navy">No store yet</h2>
           <p className="mt-1 text-muted">Create one to start selling.</p>
-          <Link href="/create-store" className="mt-4 block rounded-full bg-gold py-3 text-center font-bold text-navy">
+          <Link href="/create-store" className="mt-4 block rounded-full bg-gold py-3 text-center font-bold text-ivory">
             Create your store
           </Link>
         </div>
@@ -56,7 +56,7 @@ export function StoreBar() {
   }
 
   const initials = store.name.split(" ").filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
-  const button = "rounded-full py-3 text-center text-sm font-bold text-navy";
+  const button = "rounded-full py-3 text-center text-sm font-bold";
 
   return (
     <section className="mt-8">
@@ -69,7 +69,7 @@ export function StoreBar() {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={logoUrl} alt={`${store.name} logo`} className="size-14 shrink-0 rounded-2xl object-cover" />
           ) : (
-            <div aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-navy text-lg font-bold text-gold">
+            <div aria-hidden="true" className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-navy text-lg font-bold text-brand-lime">
               {initials}
             </div>
           )}
@@ -80,13 +80,13 @@ export function StoreBar() {
         </div>
 
         <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-0 sm:flex sm:shrink-0">
-          <Link href={`/store/${store.slug}`} className={`${button} bg-gold sm:px-5`}>
+          <Link href={`/store/${store.slug}`} className={`${button} bg-gold text-ivory sm:px-5`}>
             View
           </Link>
-          <Link href="/edit-store" className={`${button} border border-navy sm:px-5`}>
+          <Link href="/edit-store" className={`${button} border border-navy text-navy sm:px-5`}>
             Edit
           </Link>
-          <button type="button" onClick={() => void handleCopy(store.slug)} className={`${button} border border-line sm:px-5`}>
+          <button type="button" onClick={() => void handleCopy(store.slug)} className={`${button} border border-line text-navy sm:px-5`}>
             {copied ? "Copied" : "Copy link"}
           </button>
         </div>

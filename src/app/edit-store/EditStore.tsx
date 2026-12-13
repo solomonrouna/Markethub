@@ -23,7 +23,7 @@ export function EditStore() {
     return (
       <div className="text-center">
         <p className="text-muted">You don’t have a store yet.</p>
-        <Link href="/create-store" className="mt-4 inline-block rounded-full bg-gold px-6 py-3 font-bold text-navy">
+        <Link href="/create-store" className="mt-4 inline-block rounded-full bg-gold px-6 py-3 font-bold text-ivory">
           Create your store
         </Link>
       </div>

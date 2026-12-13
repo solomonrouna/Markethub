@@ -92,7 +92,7 @@ async function StoreDetails({ params }: Props) {
             // eslint-disable-next-line @next/next/no-img-element
             <img src={store.logoUrl} alt={`${store.name} logo`} className="size-16 shrink-0 rounded-2xl object-cover" />
           ) : (
-            <div aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-navy text-xl font-bold text-gold">
+            <div aria-hidden="true" className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-navy text-xl font-bold text-brand-lime">
               {initials}
             </div>
           )}
