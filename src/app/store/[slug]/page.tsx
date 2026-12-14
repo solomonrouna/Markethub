@@ -1,10 +1,12 @@
 import { cache, Suspense } from "react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "../../../../convex/_generated/api";
 import { BackLink } from "@/components/BackLink";
 import { BrandLockup } from "@/components/BrandLockup";
+import { formatNaira } from "@/lib/format";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -17,14 +19,6 @@ const getProducts = cache(async (slug: string) => {
   await connection();
   return fetchQuery(api.product.listByStoreSlug, { slug });
 });
-
-// Money is stored in kobo (whole numbers). Shoppers see naira.
-function formatNaira(priceKobo: number) {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-  }).format(priceKobo / 100);
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -64,6 +58,17 @@ function StoreSkeleton() {
         <div className="h-4 w-32 rounded bg-ivory-deep" />
       </div>
     </div>
+  );
+}
+
+function StockLabel({ stock }: { stock: number }) {
+  if (stock === 0) {
+    return <p className="shrink-0 text-xs font-semibold text-danger">Sold out</p>;
+  }
+  return (
+    <p className="shrink-0 text-xs font-semibold text-green-700">
+      {stock <= 3 ? `Only ${stock} left` : `${stock} left`}
+    </p>
   );
 }
 
@@ -111,22 +116,31 @@ async function StoreDetails({ params }: Props) {
       ) : (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {products.map((product) => (
-            <li key={product._id} className="overflow-hidden rounded-2xl border border-line bg-card">
-              {product.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={product.imageUrl} alt={product.name} className="aspect-square w-full object-cover" />
-              ) : (
-                <div aria-hidden="true" className="flex aspect-square w-full items-center justify-center bg-ivory-deep text-sm text-muted">
-                  No picture
-                </div>
-              )}
-              <div className="p-3">
-                <h2 className="break-words font-semibold text-slate-ink">{product.name}</h2>
-                <p className="mt-1 font-bold text-navy">{formatNaira(product.priceKobo)}</p>
-                {product.stock === 0 && (
-                  <p className="mt-1 text-sm text-danger">Sold out</p>
+            <li key={product._id} className="flex">
+              <Link
+                href={`/product/${product._id}`}
+                className="flex w-full flex-col overflow-hidden rounded-xl border border-line bg-card transition hover:border-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+              >
+                {product.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={product.imageUrl}
+                    alt={product.name}
+                    className={`aspect-square w-full object-cover ${product.stock === 0 ? "opacity-50" : ""}`}
+                  />
+                ) : (
+                  <div aria-hidden="true" className="flex aspect-square w-full items-center justify-center bg-ivory-deep text-sm text-muted">
+                    No picture
+                  </div>
                 )}
-              </div>
+                <div className="flex flex-1 flex-col p-3">
+                  <h2 className="line-clamp-2 break-words text-sm font-medium text-slate-ink sm:text-base">{product.name}</h2>
+                  <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-2">
+                    <p className="font-semibold text-navy">{formatNaira(product.priceKobo)}</p>
+                    <StockLabel stock={product.stock} />
+                  </div>
+                </div>
+              </Link>
             </li>
           ))}
         </ul>

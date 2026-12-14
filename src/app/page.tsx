@@ -1,37 +1,10 @@
-
 import { Suspense } from "react";
 import Link from "next/link";
 import { connection } from "next/server";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "../../convex/_generated/api";
 import { TopBar } from "@/components/TopBar";
-
-const NEW_FOR_MS = 3 * 24 * 60 * 60 * 1000; // products under 3 days old get a "New" badge
-
-// Prices are stored in kobo. Show naira, and only show decimals when there are some.
-function formatNaira(kobo: number) {
-  const hasKobo = kobo % 100 !== 0;
-  return `₦${(kobo / 100).toLocaleString("en-NG", {
-    minimumFractionDigits: hasKobo ? 2 : 0,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
-// "Just now", "5m ago", "2h ago", "3d ago", or a short date for older products
-function timeAgo(createdAt: number, now: number) {
-  const minutes = Math.floor((now - createdAt) / 60000);
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 7) return `${days}d ago`;
-  return new Date(createdAt).toLocaleDateString("en-NG", { day: "numeric", month: "short" });
-}
-
-function initialsOf(name: string) {
-  return name.split(" ").filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
-}
+import { formatNaira, initialsOf, isNew, timeAgo } from "@/lib/format";
 
 export default function Home() {
   return (
@@ -108,7 +81,7 @@ async function Feed() {
       {products.map((p) => (
         <li key={p._id} className="flex">
           <Link
-            href={`/store/${p.storeSlug}`}
+            href={`/product/${p._id}`}
             className="flex w-full flex-col overflow-hidden rounded-xl border border-line bg-card transition hover:border-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
           >
             <div className="relative">
@@ -124,7 +97,7 @@ async function Feed() {
                   No picture
                 </div>
               )}
-              {now - p.createdAt < NEW_FOR_MS && (
+              {isNew(p.createdAt, now) && (
                 <span className="absolute left-2 top-2 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ivory">
                   New
                 </span>
