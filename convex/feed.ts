@@ -1,6 +1,9 @@
 import { query } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
 
 const FEED_SIZE = 24;
+
+type StoreCard = { name: string; slug: string; logoUrl: string | null };
 
 // PUBLIC: the newest active products from all stores.
 // Anyone can call this, so it returns safe fields only.
@@ -16,22 +19,30 @@ export const listLatest = query({
 
     // Several products can come from one store: look each store up only once
     const storeIds = Array.from(new Set(products.map((p) => p.storeId)));
-    const stores = await Promise.all(storeIds.map((id) => ctx.db.get("stores", id)));
-    const storeById = new Map(storeIds.map((id, i) => [id, stores[i]]));
+    const storeById = new Map<Id<"stores">, StoreCard>();
+    for (const id of storeIds) {
+      const store = await ctx.db.get("stores", id);
+      if (store === null) continue;
+      const logoUrl = store.logoId === undefined ? null : await ctx.storage.getUrl(store.logoId);
+      storeById.set(id, { name: store.name, slug: store.slug, logoUrl });
+    }
 
-    const withStore = products.filter((p) => storeById.get(p.storeId) != null);
+    // A product whose store has gone missing is left out, so no card has a broken link
+    const withStore = products.filter((p) => storeById.has(p.storeId));
 
     return await Promise.all(
       withStore.map(async (p) => {
-        const store = storeById.get(p.storeId);
+        const store = storeById.get(p.storeId)!;
         return {
           _id: p._id,
           name: p.name,
           priceKobo: p.priceKobo,
           stock: p.stock,
+          createdAt: p._creationTime,
           imageUrl: p.imageId === undefined ? null : await ctx.storage.getUrl(p.imageId),
-          storeName: store?.name ?? "",
-          storeSlug: store?.slug ?? "",
+          storeName: store.name,
+          storeSlug: store.slug,
+          storeLogoUrl: store.logoUrl,
         };
       }),
     );
