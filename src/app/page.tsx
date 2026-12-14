@@ -1,23 +1,26 @@
 import { Suspense } from "react";
-import Link from "next/link";
+import Form from "next/form";
 import { connection } from "next/server";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "../../convex/_generated/api";
 import { TopBar } from "@/components/TopBar";
-import { formatNaira, initialsOf, isNew, timeAgo } from "@/lib/format";
+import { ProductCard } from "@/components/ProductCard";
 
 export default function Home() {
   return (
     <main className="mx-auto min-h-screen w-full max-w-6xl px-5 py-8">
       <TopBar active="shop" />
 
-      <input
-        type="search"
-        disabled
-        aria-label="Search"
-        placeholder="Search products and stores (coming soon)"
-        className="mt-6 w-full rounded-full border border-line bg-ivory-deep px-5 py-3"
-      />
+      <Form action="/search" role="search" className="mt-6">
+        <input
+          type="search"
+          name="q"
+          aria-label="Search"
+          enterKeyHint="search"
+          placeholder="Search products and stores"
+          className="w-full rounded-full border border-line bg-ivory-deep px-5 py-3"
+        />
+      </Form>
 
       <section className="mt-4 rounded-3xl bg-gold p-4 sm:p-6">
         <h1 className="font-display text-2xl text-ivory sm:text-4xl">Shop. Sell. Grow.</h1>
@@ -51,17 +54,6 @@ function FeedSkeleton() {
   );
 }
 
-function StockLabel({ stock }: { stock: number }) {
-  if (stock === 0) {
-    return <p className="shrink-0 text-xs font-semibold text-danger">Sold out</p>;
-  }
-  return (
-    <p className="shrink-0 text-xs font-semibold text-green-700">
-      {stock <= 3 ? `Only ${stock} left` : `${stock} left`}
-    </p>
-  );
-}
-
 async function Feed() {
   await connection();
   const products = await fetchQuery(api.feed.listLatest, {});
@@ -80,54 +72,7 @@ async function Feed() {
     <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {products.map((p) => (
         <li key={p._id} className="flex">
-          <Link
-            href={`/product/${p._id}`}
-            className="flex w-full flex-col overflow-hidden rounded-xl border border-line bg-card transition hover:border-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
-          >
-            <div className="relative">
-              {p.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={p.imageUrl}
-                  alt={p.name}
-                  className={`aspect-square w-full object-cover ${p.stock === 0 ? "opacity-50" : ""}`}
-                />
-              ) : (
-                <div aria-hidden="true" className="flex aspect-square w-full items-center justify-center bg-ivory-deep text-sm text-muted">
-                  No picture
-                </div>
-              )}
-              {isNew(p.createdAt, now) && (
-                <span className="absolute left-2 top-2 rounded-full bg-gold px-2 py-0.5 text-xs font-bold text-ivory">
-                  New
-                </span>
-              )}
-            </div>
-
-            <div className="flex flex-1 flex-col p-3">
-              <h3 className="line-clamp-2 break-words text-sm font-medium text-slate-ink sm:text-base">{p.name}</h3>
-
-              <div className="mt-2 flex items-center gap-2">
-                {p.storeLogoUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.storeLogoUrl} alt="" className="size-5 shrink-0 rounded-full object-cover" />
-                ) : (
-                  <div aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded-full bg-gold text-[9px] font-bold text-ivory">
-                    {initialsOf(p.storeName)}
-                  </div>
-                )}
-                <p className="min-w-0 flex-1 truncate text-xs font-medium text-slate-ink">{p.storeName}</p>
-                <time dateTime={new Date(p.createdAt).toISOString()} className="shrink-0 text-xs text-muted">
-                  {timeAgo(p.createdAt, now)}
-                </time>
-              </div>
-
-              <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-2 pt-2">
-                <p className="font-semibold text-navy">{formatNaira(p.priceKobo)}</p>
-                <StockLabel stock={p.stock} />
-              </div>
-            </div>
-          </Link>
+          <ProductCard product={p} now={now} />
         </li>
       ))}
     </ul>

@@ -25,7 +25,8 @@ export default defineSchema({
   })
     .index("by_ownerId", ["ownerId"])
     .index("by_slug", ["slug"])
-    .index("by_logoId", ["logoId"]),
+    .index("by_logoId", ["logoId"])
+    .searchIndex("search_name", { searchField: "name" }),
   products: defineTable({
     storeId: v.id("stores"),
     name: v.string(),
@@ -37,5 +38,6 @@ export default defineSchema({
   })
     .index("by_storeId", ["storeId"])
     .index("by_status", ["status"])
-    .index("by_imageId", ["imageId"]),
+    .index("by_imageId", ["imageId"])
+    .searchIndex("search_name", { searchField: "name", filterFields: ["status"] }),
 });
