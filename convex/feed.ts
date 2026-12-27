@@ -2,6 +2,7 @@ import { query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 
 const FEED_SIZE = 24;
+const STORES_ROW_SIZE = 12;
 
 type StoreCard = { name: string; slug: string; logoUrl: string | null };
 
@@ -46,5 +47,35 @@ export const listLatest = query({
         };
       }),
     );
+  },
+});
+
+// PUBLIC: stores for the row along the top of Home.
+// Only stores that have at least one ACTIVE product, the one that posted most recently first.
+// Anyone can call this, so it returns safe fields only.
+export const listActiveStores = query({
+  args: {},
+  handler: async (ctx) => {
+    const recent = await ctx.db
+      .query("products")
+      .withIndex("by_status", (q) => q.eq("status", "active"))
+      .order("desc")
+      .take(60);
+
+    // The list is newest first, so the first time we meet a store is its most recent post
+    const storeIds = Array.from(new Set(recent.map((p) => p.storeId))).slice(0, STORES_ROW_SIZE);
+
+    const stores = [];
+    for (const id of storeIds) {
+      const store = await ctx.db.get("stores", id);
+      if (store === null) continue;
+      stores.push({
+        _id: store._id,
+        name: store.name,
+        slug: store.slug,
+        logoUrl: store.logoId === undefined ? null : await ctx.storage.getUrl(store.logoId),
+      });
+    }
+    return stores;
   },
 });

@@ -148,3 +148,4 @@ async function StoreDetails({ params }: Props) {
     </>
   );
 }
+
