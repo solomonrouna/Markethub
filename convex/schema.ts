@@ -35,9 +35,14 @@ export default defineSchema({
     stock: v.number(),
     imageId: v.optional(v.id("_storage")),
     status: v.union(v.literal("active"), v.literal("hidden")),
+    likeCount: v.optional(v.number()),
   })
     .index("by_storeId", ["storeId"])
     .index("by_status", ["status"])
     .index("by_imageId", ["imageId"])
     .searchIndex("search_name", { searchField: "name", filterFields: ["status"] }),
+  likes: defineTable({
+    userId: v.id("users"),
+    productId: v.id("products"),
+  }).index("by_userId_productId", ["userId", "productId"]),
 });

@@ -12,6 +12,7 @@ import type * as auth from "../auth.js";
 import type * as catalog from "../catalog.js";
 import type * as feed from "../feed.js";
 import type * as health from "../health.js";
+import type * as likes from "../likes.js";
 import type * as product from "../product.js";
 import type * as profiles from "../profiles.js";
 import type * as stores from "../stores.js";
@@ -28,6 +29,7 @@ declare const fullApi: ApiFromModules<{
   catalog: typeof catalog;
   feed: typeof feed;
   health: typeof health;
+  likes: typeof likes;
   product: typeof product;
   profiles: typeof profiles;
   stores: typeof stores;

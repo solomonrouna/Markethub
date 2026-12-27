@@ -40,6 +40,7 @@ export const listLatest = query({
           priceKobo: p.priceKobo,
           stock: p.stock,
           createdAt: p._creationTime,
+          likeCount: p.likeCount ?? 0,
           imageUrl: p.imageId === undefined ? null : await ctx.storage.getUrl(p.imageId),
           storeName: store.name,
           storeSlug: store.slug,
