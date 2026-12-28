@@ -49,7 +49,9 @@ export default defineSchema({
   follows: defineTable({
     userId: v.id("users"),
     storeId: v.id("stores"),
-  }).index("by_userId_storeId", ["userId", "storeId"]),
+  })
+    .index("by_userId_storeId", ["userId", "storeId"])
+    .index("by_storeId", ["storeId"]),
   cartItems: defineTable({
     userId: v.id("users"),
     productId: v.id("products"),

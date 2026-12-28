@@ -19,8 +19,10 @@ import type * as likes from "../likes.js";
 import type * as notification from "../notification.js";
 import type * as notify from "../notify.js";
 import type * as owner from "../owner.js";
+import type * as pricing from "../pricing.js";
 import type * as product from "../product.js";
 import type * as profiles from "../profiles.js";
+import type * as social from "../social.js";
 import type * as stores from "../stores.js";
 import type * as users from "../users.js";
 
@@ -42,8 +44,10 @@ declare const fullApi: ApiFromModules<{
   notification: typeof notification;
   notify: typeof notify;
   owner: typeof owner;
+  pricing: typeof pricing;
   product: typeof product;
   profiles: typeof profiles;
+  social: typeof social;
   stores: typeof stores;
   users: typeof users;
 }>;

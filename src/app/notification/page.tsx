@@ -70,7 +70,7 @@ export default function NotificationPage() {
           {notes.map((n) => (
             <li key={n._id}>
               <Link
-                href={n.productId ? `/product/${n.productId}` : "/"}
+                href={n.type === "follow" ? "/followers" : n.productId ? `/product/${n.productId}` : "/"}
                 className={`flex items-center gap-3 rounded-2xl border border-line p-4 transition duration-100 active:scale-[0.98] ${n.read ? "bg-card" : "bg-ivory-deep"}`}
               >
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-lime text-lg font-bold text-black">
