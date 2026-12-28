@@ -9,6 +9,7 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as cart from "../cart.js";
 import type * as catalog from "../catalog.js";
 import type * as feed from "../feed.js";
 import type * as following from "../following.js";
@@ -17,6 +18,7 @@ import type * as health from "../health.js";
 import type * as likes from "../likes.js";
 import type * as notification from "../notification.js";
 import type * as notify from "../notify.js";
+import type * as owner from "../owner.js";
 import type * as product from "../product.js";
 import type * as profiles from "../profiles.js";
 import type * as stores from "../stores.js";
@@ -30,6 +32,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  cart: typeof cart;
   catalog: typeof catalog;
   feed: typeof feed;
   following: typeof following;
@@ -38,6 +41,7 @@ declare const fullApi: ApiFromModules<{
   likes: typeof likes;
   notification: typeof notification;
   notify: typeof notify;
+  owner: typeof owner;
   product: typeof product;
   profiles: typeof profiles;
   stores: typeof stores;

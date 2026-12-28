@@ -4,9 +4,9 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "../../../../convex/_generated/api";
+import { AddToCart } from "@/components/AddToCart";
 import { BackLink } from "@/components/BackLink";
 import { BrandLockup } from "@/components/BrandLockup";
-import { Button } from "@/components/Button";
 import { FollowButton } from "@/components/FollowButton";
 import { formatNaira, initialsOf, isNew, timeAgo } from "@/lib/format";
 
@@ -141,10 +141,7 @@ async function ProductDetails({ params }: Props) {
           </div>
         </div>
 
-        <Button type="button" disabled className="mt-6">
-          Add to cart
-        </Button>
-        <p className="mt-2 text-center text-sm text-muted">Buying is coming soon.</p>
+        <AddToCart productId={product._id} soldOut={soldOut} />
       </div>
     </div>
   );

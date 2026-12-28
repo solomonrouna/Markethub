@@ -9,6 +9,7 @@ import type { Id } from "../../convex/_generated/dataModel";
 export function FollowButton({ storeId }: { storeId: Id<"stores"> }) {
   const { isAuthenticated, isLoading } = useConvexAuth();
   const mine = useQuery(api.follows.mine);
+  const myStore = useQuery(api.stores.getMine);
   const [message, setMessage] = useState("");
   const following = mine?.includes(storeId) ?? false;
 
@@ -30,12 +31,14 @@ export function FollowButton({ storeId }: { storeId: Id<"stores"> }) {
     if (!isAuthenticated) return setMessage("LOGIN");
     try {
       const result = await toggle({ storeId });
-      if (result.error === "OWN_STORE") setMessage("This is your own store.");
-      else if (result.error) setMessage("Couldn't follow. Please try again.");
+      if (result.error) setMessage("Couldn't follow. Please try again.");
     } catch {
       setMessage("Couldn't follow. Check your connection.");
     }
   }
+
+  // Nobody follows their own store
+  if (myStore === undefined || myStore?._id === storeId) return null;
 
   return (
     <div>

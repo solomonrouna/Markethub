@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LikeButton } from "@/components/LikeButton";
+import { LinkSpinner } from "@/components/LinkSpinner";
 import { formatNaira, initialsOf, isNew, timeAgo } from "@/lib/format";
 import type { Id } from "../../convex/_generated/dataModel";
 
@@ -26,7 +27,7 @@ export function ProductCard({ product: p, now }: { product: ProductCardData; now
     <div className="relative flex w-full">
       <Link
         href={`/product/${p._id}`}
-        className="flex w-full flex-col overflow-hidden rounded-2xl bg-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-gold motion-reduce:transition-none"
+        className="flex w-full flex-col overflow-hidden rounded-2xl bg-card shadow-sm transition duration-100 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-gold motion-reduce:transition-none"
       >
         <div className="relative">
           {p.imageUrl ? (
@@ -46,6 +47,7 @@ export function ProductCard({ product: p, now }: { product: ProductCardData; now
               New
             </span>
           )}
+          <LinkSpinner />
         </div>
 
         <div className="flex flex-1 flex-col gap-1 p-3">

@@ -50,6 +50,11 @@ export default defineSchema({
     userId: v.id("users"),
     storeId: v.id("stores"),
   }).index("by_userId_storeId", ["userId", "storeId"]),
+  cartItems: defineTable({
+    userId: v.id("users"),
+    productId: v.id("products"),
+    quantity: v.number(),
+  }).index("by_userId_productId", ["userId", "productId"]),
   notifications: defineTable({
     userId: v.id("users"),
     actorId: v.id("users"),
