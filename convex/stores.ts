@@ -202,6 +202,7 @@ export const getBySlug = query({
       store.logoId === undefined ? null : await ctx.storage.getUrl(store.logoId);
 
     return {
+      _id: store._id,
       name: store.name,
       slug: store.slug,
       description: store.description,

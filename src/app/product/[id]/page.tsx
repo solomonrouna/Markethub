@@ -7,6 +7,7 @@ import { api } from "../../../../convex/_generated/api";
 import { BackLink } from "@/components/BackLink";
 import { BrandLockup } from "@/components/BrandLockup";
 import { Button } from "@/components/Button";
+import { FollowButton } from "@/components/FollowButton";
 import { formatNaira, initialsOf, isNew, timeAgo } from "@/lib/format";
 
 type Props = { params: Promise<{ id: string }> };
@@ -118,24 +119,27 @@ async function ProductDetails({ params }: Props) {
           <p className="mt-5 whitespace-pre-line break-words text-slate-ink">{product.description}</p>
         )}
 
-        <Link
-          href={`/store/${store.slug}`}
-          className="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-card p-3 transition hover:border-gold"
-        >
-          {store.logoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={store.logoUrl} alt="" className="size-11 shrink-0 rounded-full object-cover" />
-          ) : (
-            <div aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-ivory">
-              {initialsOf(store.name)}
+        {/* Store box: the left side opens the store, the right side follows it */}
+        <div className="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-card p-3">
+          <Link href={`/store/${store.slug}`} className="flex min-w-0 flex-1 items-center gap-3 transition duration-100 active:scale-[0.98]">
+            {store.logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={store.logoUrl} alt="" className="size-11 shrink-0 rounded-full object-cover" />
+            ) : (
+              <div aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-gold text-sm font-bold text-ivory">
+                {initialsOf(store.name)}
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="truncate font-semibold text-slate-ink">{store.name}</p>
+              <p className="truncate text-sm text-muted">{store.city}, {store.state}</p>
+              <p className="text-sm font-bold text-gold-text">Visit store →</p>
             </div>
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-semibold text-slate-ink">{store.name}</p>
-            <p className="truncate text-sm text-muted">{store.city}, {store.state}</p>
+          </Link>
+          <div className="max-w-32 shrink-0 text-right">
+            <FollowButton storeId={store._id} />
           </div>
-          <span className="shrink-0 text-sm font-bold text-gold-text">Visit store</span>
-        </Link>
+        </div>
 
         <Button type="button" disabled className="mt-6">
           Add to cart

@@ -62,7 +62,7 @@ export default function NotificationPage() {
             </svg>
           </div>
           <h2 className="mt-4 font-display text-2xl text-navy">Nothing yet</h2>
-          <p className="mt-1 text-muted">Likes on your products show up here.</p>
+          <p className="mt-1 text-muted">Likes and new followers show up here.</p>
           <Link href="/" className="mt-5 inline-block rounded-full bg-[#4c1d7a] px-6 py-3 font-bold text-white transition duration-100 active:scale-95">Explore the feed</Link>
         </div>
       ) : (
@@ -79,7 +79,11 @@ export default function NotificationPage() {
                 <span className="flex-1">
                   <span className="block text-slate-ink">
                     <strong>@{n.username}</strong>{" "}
-                    {n.type === "like" ? `liked your ${n.productName ?? "product"}` : "sent you an update"}
+                    {n.type === "like"
+                      ? `liked your ${n.productName ?? "product"}`
+                      : n.type === "follow"
+                        ? "followed your store"
+                        : "sent you an update"}
                   </span>
                   <span className="block text-xs text-muted">{timeAgo(n.createdAt)}</span>
                 </span>

@@ -45,6 +45,7 @@ export const getProduct = query({
       createdAt: product._creationTime,
       imageUrl: product.imageId === undefined ? null : await ctx.storage.getUrl(product.imageId),
       store: {
+        _id: store._id,
         name: store.name,
         slug: store.slug,
         city: store.city,

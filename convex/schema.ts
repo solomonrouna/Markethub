@@ -22,6 +22,7 @@ export default defineSchema({
     state: v.string(),
     city: v.string(),
     logoId: v.optional(v.id("_storage")),
+    followerCount: v.optional(v.number()),
   })
     .index("by_ownerId", ["ownerId"])
     .index("by_slug", ["slug"])
@@ -45,6 +46,10 @@ export default defineSchema({
     userId: v.id("users"),
     productId: v.id("products"),
   }).index("by_userId_productId", ["userId", "productId"]),
+  follows: defineTable({
+    userId: v.id("users"),
+    storeId: v.id("stores"),
+  }).index("by_userId_storeId", ["userId", "storeId"]),
   notifications: defineTable({
     userId: v.id("users"),
     actorId: v.id("users"),

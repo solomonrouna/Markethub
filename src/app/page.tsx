@@ -32,8 +32,7 @@ export default function Home() {
         <StoresRow />
       </Suspense>
 
-      <section className="mt-10">
-        <h2 className="font-display text-2xl text-navy">For you</h2>
+      <section aria-label="Products" className="mt-8">
         <Suspense fallback={<FeedSkeleton />}>
           <Feed />
         </Suspense>
