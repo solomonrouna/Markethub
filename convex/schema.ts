@@ -45,4 +45,21 @@ export default defineSchema({
     userId: v.id("users"),
     productId: v.id("products"),
   }).index("by_userId_productId", ["userId", "productId"]),
+  notifications: defineTable({
+    userId: v.id("users"),
+    actorId: v.id("users"),
+    type: v.union(
+      v.literal("like"),
+      v.literal("follow"),
+      v.literal("order_placed"),
+      v.literal("order_paid"),
+      v.literal("order_on_the_way"),
+      v.literal("order_delivered"),
+    ),
+    productId: v.optional(v.id("products")),
+    read: v.boolean(),
+  })
+    .index("by_userId", ["userId"])
+    .index("by_userId_read", ["userId", "read"])
+    .index("by_userId_actorId_type_productId", ["userId", "actorId", "type", "productId"]),
 });

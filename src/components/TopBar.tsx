@@ -8,6 +8,7 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { api } from "../../convex/_generated/api";
 import { BrandLockup } from "@/components/BrandLockup";
 import { ModeSwitch } from "@/components/ModeSwitch";
+import { NotificationBell } from "@/components/NotificationBell";
 
 export function TopBar({ active }: { active: "shop" | "sell" }) {
   const router = useRouter();
@@ -66,7 +67,9 @@ export function TopBar({ active }: { active: "shop" | "sell" }) {
         {isLoading ? (
           <div className="size-10 animate-pulse rounded-full bg-ivory-deep" />
         ) : isAuthenticated ? (
-          <div className="relative z-50">
+          <div className="relative z-50 flex items-center gap-2">
+            <NotificationBell />
+
             {menuOpen && (
               <button
                 type="button"

@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
+import { notify } from "./notify";
 
 // Like if not liked yet, unlike if already liked
 export const toggle = mutation({
@@ -34,6 +35,17 @@ export const toggle = mutation({
     } else {
       await ctx.db.insert("likes", { userId, productId: args.productId });
       await ctx.db.patch("products", product._id, { likeCount: count + 1 });
+
+      // Tell the store owner
+      const store = await ctx.db.get("stores", product.storeId);
+      if (store !== null) {
+        await notify(ctx, {
+          userId: store.ownerId,
+          actorId: userId,
+          type: "like",
+          productId: product._id,
+        });
+      }
     }
     return { error: null };
   },
