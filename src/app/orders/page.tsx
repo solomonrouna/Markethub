@@ -8,9 +8,10 @@ import type { Doc, Id } from "../../../convex/_generated/dataModel";
 import { formatNaira } from "@/lib/format";
 
 type Row = Doc<"orders"> & { who: string };
-type Action = "next" | "cancel" | "received" | "problem";
+type Action = "next" | "cancel" | "received" | "problem" | "solved";
 
 const STEPS = ["placed", "preparing", "on_the_way", "delivered"];
+const FINISHED = ["received", "cancelled"];
 const LABELS: Record<string, string> = {
   placed: "Placed", preparing: "Preparing", on_the_way: "On the way", delivered: "Delivered",
   received: "Received", problem: "Problem reported", cancelled: "Cancelled",
@@ -26,10 +27,11 @@ const SELLER_NOTE: Record<string, string> = {
 const BUYER_NOTE: Record<string, string> = {
   placed: "Waiting for the seller to start.", preparing: "The seller is preparing your order.",
   on_the_way: "Your order is on its way.", delivered: "Has it arrived? Please confirm.",
-  received: "Completed. Enjoy!", problem: "You reported a problem.", cancelled: "This order was cancelled.",
+  received: "Completed. Enjoy!", problem: "The seller has been told. Tap below once it's sorted.", cancelled: "This order was cancelled.",
 };
 const DONE: Record<Action, string> = {
-  next: "Order updated", cancel: "Order cancelled", received: "Marked as received", problem: "Problem reported",
+  next: "Order updated", cancel: "Order cancelled", received: "Marked as received",
+  problem: "Problem reported", solved: "Glad it's sorted",
 };
 
 function Tick() {
@@ -67,6 +69,7 @@ export default function OrdersPage() {
   const buying = useQuery(api.orders.mine, isAuthenticated ? {} : "skip");
   const act = useMutation(api.orders.act);
   const [tab, setTab] = useState<"selling" | "buying" | null>(null);
+  const [history, setHistory] = useState(false);
   const [busy, setBusy] = useState("");
   const [confirm, setConfirm] = useState("");
   const [toast, setToast] = useState({ text: "", ok: true });
@@ -79,10 +82,11 @@ export default function OrdersPage() {
   }, [toast]);
 
   const active = tab ?? (selling?.length ? "selling" : "buying");
-  const list: Row[] | undefined =
+  const all: Row[] | undefined =
     active === "selling"
       ? selling?.map((o) => ({ ...o, who: o.buyerName }))
       : buying?.map((o) => ({ ...o, who: o.storeName }));
+  const list = all?.filter((o) => FINISHED.includes(o.status) === history);
 
   async function run(orderId: Id<"orders">, action: Action) {
     setBusy(orderId);
@@ -108,7 +112,16 @@ export default function OrdersPage() {
         {(["selling", "buying"] as const).map((name) => (
           <button key={name} type="button" onClick={() => setTab(name)} aria-pressed={active === name}
             className={`rounded-full py-2.5 text-sm font-bold transition duration-100 active:scale-95 ${active === name ? "bg-[#4c1d7a] text-white" : "text-muted"}`}>
-            {name === "selling" ? `To deliver (${selling?.length ?? 0})` : `My purchases (${buying?.length ?? 0})`}
+            {name === "selling" ? "To deliver" : "My purchases"}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-3 flex gap-5 border-b border-line">
+        {[false, true].map((old) => (
+          <button key={String(old)} type="button" onClick={() => setHistory(old)} aria-pressed={history === old}
+            className={`-mb-px border-b-2 pb-2 text-sm font-bold transition duration-200 ${history === old ? "border-[#4c1d7a] text-navy" : "border-transparent text-muted"}`}>
+            {old ? "History" : "Active"} ({all?.filter((o) => FINISHED.includes(o.status) === old).length ?? 0})
           </button>
         ))}
       </div>
@@ -118,7 +131,7 @@ export default function OrdersPage() {
       ) : list === undefined ? (
         <div role="status" aria-label="Loading" className="mt-5 h-40 animate-pulse rounded-2xl bg-ivory-deep" />
       ) : list.length === 0 ? (
-        <p className="mt-10 text-center text-muted">{active === "selling" ? "No orders yet. Share your store link." : "You haven't bought anything yet."}</p>
+        <p className="mt-10 text-center text-muted">{history ? "Finished orders will appear here." : "Nothing active right now."}</p>
       ) : (
         <ul className="mt-4 space-y-4">
           {list.map((o) => {
@@ -176,6 +189,9 @@ export default function OrdersPage() {
                       <button type="button" disabled={working} className={main} onClick={() => run(o._id, "received")}>I received it</button>
                       <button type="button" disabled={working} className={quiet} onClick={() => run(o._id, "problem")}>Report a problem</button>
                     </>
+                  )}
+                  {!seller && o.status === "problem" && (
+                    <button type="button" disabled={working} className={main} onClick={() => run(o._id, "solved")}>Problem solved</button>
                   )}
                   {canCancel && (
                     <button type="button" disabled={working} className={quiet}

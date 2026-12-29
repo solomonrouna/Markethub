@@ -1,4 +1,5 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
+import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
 // My latest notifications, newest first
@@ -61,6 +62,34 @@ export const markAllRead = mutation({
       .take(100);
     for (const n of unread) {
       await ctx.db.patch("notifications", n._id, { read: true });
+    }
+  },
+});
+
+// Remove one, only if it's mine
+export const remove = mutation({
+  args: { id: v.id("notifications") },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) return;
+    const note = await ctx.db.get("notifications", args.id);
+    if (note === null || note.userId !== userId) return;
+    await ctx.db.delete("notifications", note._id);
+  },
+});
+
+// Remove all of mine
+export const clearAll = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const userId = await getAuthUserId(ctx);
+    if (userId === null) return;
+    const notes = await ctx.db
+      .query("notifications")
+      .withIndex("by_userId", (q) => q.eq("userId", userId))
+      .take(200);
+    for (const n of notes) {
+      await ctx.db.delete("notifications", n._id);
     }
   },
 });

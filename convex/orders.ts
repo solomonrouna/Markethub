@@ -2,7 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 import type { MutationCtx } from "./_generated/server";
-import type { Doc, Id } from "./_generated/dataModel";
+import type { Doc } from "./_generated/dataModel";
 import { notify } from "./notify";
 import { orderMoney } from "./pricing";
 
@@ -135,16 +135,17 @@ async function restock(ctx: MutationCtx, order: Doc<"orders">) {
   }
 }
 
-async function ownsStore(ctx: MutationCtx, storeId: Id<"stores">, userId: Id<"users">) {
-  const store = await ctx.db.get("stores", storeId);
-  return store?.ownerId === userId;
-}
-
 // One button for both sides: the server decides who may do what, and when
 export const act = mutation({
   args: {
     orderId: v.id("orders"),
-    action: v.union(v.literal("next"), v.literal("cancel"), v.literal("received"), v.literal("problem")),
+    action: v.union(
+      v.literal("next"),
+      v.literal("cancel"),
+      v.literal("received"),
+      v.literal("problem"),
+      v.literal("solved"),
+    ),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -152,7 +153,8 @@ export const act = mutation({
     const order = await ctx.db.get("orders", args.orderId);
     if (order === null) return { error: "NO_ORDER" };
 
-    const isSeller = await ownsStore(ctx, order.storeId, userId);
+    const store = await ctx.db.get("stores", order.storeId);
+    const isSeller = store?.ownerId === userId;
     const isBuyer = order.buyerId === userId;
 
     if (args.action === "next" && isSeller) {
@@ -185,8 +187,22 @@ export const act = mutation({
     }
 
     const onItsWay = order.status === "on_the_way" || order.status === "delivered";
-    if ((args.action === "received" || args.action === "problem") && isBuyer && onItsWay) {
-      await ctx.db.patch("orders", order._id, { status: args.action });
+    if (args.action === "received" && isBuyer && onItsWay) {
+      await ctx.db.patch("orders", order._id, { status: "received" });
+      return { error: null };
+    }
+
+    if (args.action === "problem" && isBuyer && onItsWay) {
+      await ctx.db.patch("orders", order._id, { status: "problem" });
+      if (store !== null) {
+        await notify(ctx, { userId: store.ownerId, actorId: userId, type: "order_problem", productId: order.items[0].productId });
+      }
+      return { error: null };
+    }
+
+    // Only the buyer can close their own complaint
+    if (args.action === "solved" && isBuyer && order.status === "problem") {
+      await ctx.db.patch("orders", order._id, { status: "received" });
       return { error: null };
     }
 

@@ -98,6 +98,7 @@ export default defineSchema({
       v.literal("order_paid"),
       v.literal("order_on_the_way"),
       v.literal("order_delivered"),
+      v.literal("order_problem"),
     ),
     productId: v.optional(v.id("products")),
     read: v.boolean(),
