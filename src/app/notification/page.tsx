@@ -5,6 +5,14 @@ import Link from "next/link";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 
+// What each order alert says, after the person's name
+const ORDER_TEXT: Record<string, string> = {
+  order_placed: "placed an order. Tap to see it",
+  order_paid: "paid for an order",
+  order_on_the_way: "sent your order. It's on the way",
+  order_delivered: "marked your order delivered. Please confirm",
+};
+
 // Turns a date into "5m ago", "2h ago", "3d ago"
 function timeAgo(time: number) {
   const minutes = Math.floor((Date.now() - time) / 60000);
@@ -43,54 +51,36 @@ export default function NotificationPage() {
           <Link href="/login" className="font-bold underline">Log in</Link> to see your notifications.
         </p>
       ) : notes === undefined ? (
-        <div role="status" aria-label="Loading" className="mt-5 space-y-3">
-          {[1, 2, 3].map((row) => (
-            <div key={row} className="flex animate-pulse items-center gap-3 rounded-2xl border border-line p-4">
-              <div className="size-12 rounded-full bg-ivory-deep" />
-              <div className="flex-1 space-y-2">
-                <div className="h-3 w-3/4 rounded-full bg-ivory-deep" />
-                <div className="h-3 w-1/3 rounded-full bg-ivory-deep" />
-              </div>
-            </div>
-          ))}
-        </div>
+        <div role="status" aria-label="Loading" className="mt-5 h-24 animate-pulse rounded-2xl bg-ivory-deep" />
       ) : notes.length === 0 ? (
-        <div className="mt-12 text-center">
-          <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-ivory-deep text-navy">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0" />
-            </svg>
-          </div>
-          <h2 className="mt-4 font-display text-2xl text-navy">Nothing yet</h2>
-          <p className="mt-1 text-muted">Likes and new followers show up here.</p>
-          <Link href="/" className="mt-5 inline-block rounded-full bg-[#4c1d7a] px-6 py-3 font-bold text-white transition duration-100 active:scale-95">Explore the feed</Link>
-        </div>
+        <p className="mt-10 text-center text-muted">Nothing yet. Likes, followers and orders show up here.</p>
       ) : (
         <ul className="mt-5 space-y-3">
-          {notes.map((n) => (
-            <li key={n._id}>
-              <Link
-                href={n.type === "follow" ? "/followers" : n.productId ? `/product/${n.productId}` : "/"}
-                className={`flex items-center gap-3 rounded-2xl border border-line p-4 transition duration-100 active:scale-[0.98] ${n.read ? "bg-card" : "bg-ivory-deep"}`}
-              >
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-lime text-lg font-bold text-black">
-                  {n.username?.[0]?.toUpperCase() ?? "?"}
-                </span>
-                <span className="flex-1">
-                  <span className="block text-slate-ink">
-                    <strong>@{n.username}</strong>{" "}
-                    {n.type === "like"
-                      ? `liked your ${n.productName ?? "product"}`
-                      : n.type === "follow"
-                        ? "followed your store"
-                        : "sent you an update"}
+          {notes.map((n) => {
+            const isOrder = n.type in ORDER_TEXT;
+            const href = isOrder ? "/orders" : n.type === "follow" ? "/followers" : n.productId ? `/product/${n.productId}` : "/";
+            return (
+              <li key={n._id}>
+                <Link href={href} className={`flex items-center gap-3 rounded-2xl border border-line p-4 transition duration-100 active:scale-[0.98] ${n.read ? "bg-card" : "bg-ivory-deep"}`}>
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-lime text-lg font-bold text-black">
+                    {n.username?.[0]?.toUpperCase() ?? "?"}
                   </span>
-                  <span className="block text-xs text-muted">{timeAgo(n.createdAt)}</span>
-                </span>
-                {!n.read && <span className="size-3 rounded-full bg-[#4c1d7a]" />}
-              </Link>
-            </li>
-          ))}
+                  <span className="flex-1">
+                    <span className="block text-slate-ink">
+                      <strong>@{n.username}</strong>{" "}
+                      {n.type === "like"
+                        ? `liked your ${n.productName ?? "product"}`
+                        : n.type === "follow"
+                          ? "followed your store"
+                          : ORDER_TEXT[n.type] ?? "sent you an update"}
+                    </span>
+                    <span className="block text-xs text-muted">{timeAgo(n.createdAt)}</span>
+                  </span>
+                  {!n.read && <span className="size-3 rounded-full bg-[#4c1d7a]" />}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       )}
     </main>
