@@ -15,7 +15,16 @@ export function TopBar({ active }: { active: "shop" | "sell" }) {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const { signOut } = useAuthActions();
   const profile = useQuery(api.profiles.getMine, isAuthenticated ? {} : "skip");
+  const cart = useQuery(api.cart.list, isAuthenticated ? {} : "skip");
+  const selling = useQuery(api.orders.forStore, isAuthenticated ? {} : "skip");
+  const buying = useQuery(api.orders.mine, isAuthenticated ? {} : "skip");
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const cartCount = cart?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+  // Orders waiting for ME to do something
+  const waiting =
+    (selling?.filter((o) => o.status === "placed" || o.status === "problem").length ?? 0) +
+    (buying?.filter((o) => o.status === "delivered").length ?? 0);
 
   useEffect(() => {
     if (!isAuthenticated || profile === undefined) return;
@@ -54,8 +63,24 @@ export function TopBar({ active }: { active: "shop" | "sell" }) {
     ? profile === undefined || profile?.intent === "both"
     : isLoading;
 
-  const row = "flex min-h-12 w-full items-center rounded-xl px-3 text-left text-base hover:bg-ivory-deep";
+  const row = "flex min-h-12 w-full items-center rounded-xl px-3 text-left text-base hover:bg-ivory-deep active:scale-[0.97] active:bg-ivory-deep";
   const panelState = menuOpen ? "translate-x-0" : "invisible translate-x-full sm:hidden";
+  const badge = "flex min-w-5 items-center justify-center rounded-full bg-danger px-1 text-xs font-bold text-ivory";
+
+  // The menu's links, built to match the kind of account
+  const links = [
+    { href: "/orders", label: "Orders", count: waiting, show: true },
+    { href: "/followers", label: "Followers", count: 0, show: profile?.intent === "sell" || profile?.intent === "both" },
+    { href: "/start-selling", label: "Start selling", count: 0, show: profile?.intent === "shop" },
+    {
+      href: active === "sell" ? "/" : "/business",
+      label: active === "sell" ? "Browse the marketplace" : "My store",
+      count: 0,
+      show: profile?.intent === "sell",
+    },
+    { href: "/start-shopping", label: "Also shop", count: 0, show: profile?.intent === "sell" },
+    { href: "/edit-profile", label: "Edit profile", count: 0, show: true },
+  ].filter((link) => link.show);
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-b border-line pb-5 sm:grid sm:grid-cols-[1fr_auto_1fr]">
@@ -68,6 +93,19 @@ export function TopBar({ active }: { active: "shop" | "sell" }) {
           <div className="size-10 animate-pulse rounded-full bg-ivory-deep" />
         ) : isAuthenticated ? (
           <div className="relative z-50 flex items-center gap-2">
+            <Link
+              href="/cart"
+              aria-label={`Cart, ${cartCount} items`}
+              className="relative flex size-10 items-center justify-center rounded-full border border-line bg-card text-navy transition-transform duration-100 active:scale-90"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 4h2l2.4 11h11.2L21 7H6M9 20h.01M17 20h.01" />
+              </svg>
+              {cartCount > 0 && (
+                <span key={cartCount} className={`${badge} absolute -right-1 -top-1 transition duration-300 starting:scale-150`}>{cartCount}</span>
+              )}
+            </Link>
+
             <NotificationBell />
 
             {menuOpen && (
@@ -84,11 +122,12 @@ export function TopBar({ active }: { active: "shop" | "sell" }) {
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen((open) => !open)}
-              className="relative flex size-10 items-center justify-center rounded-full border border-line bg-card text-navy"
+              className="relative flex size-10 items-center justify-center rounded-full border border-line bg-card text-navy transition-transform duration-100 active:scale-90"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                 {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
               </svg>
+              {waiting > 0 && !menuOpen && <span className="absolute right-0 top-0 size-3 rounded-full bg-danger ring-2 ring-white" />}
             </button>
 
             <div
@@ -111,30 +150,18 @@ export function TopBar({ active }: { active: "shop" | "sell" }) {
               </div>
 
               <div className="mt-2 flex flex-col sm:mt-0">
-                {profile?.intent === "shop" && (
-                  <Link href="/start-selling" onClick={close} className={`${row} font-bold`}>
-                    Start selling
+                {links.map((link, index) => (
+                  <Link
+                    key={link.label}
+                    href={link.href}
+                    onClick={close}
+                    style={{ transitionDelay: menuOpen ? `${index * 35}ms` : "0ms" }}
+                    className={`${row} justify-between transition duration-200 ${index === 0 ? "font-bold" : ""} ${menuOpen ? "translate-x-0 opacity-100" : "translate-x-6 opacity-0"}`}
+                  >
+                    {link.label}
+                    {link.count > 0 ? <span className={badge}>{link.count}</span> : <span aria-hidden="true" className="text-muted">›</span>}
                   </Link>
-                )}
-                {profile?.intent === "sell" && (
-                  <>
-                    {active === "sell" ? (
-                      <Link href="/" onClick={close} className={`${row} font-bold`}>
-                        Browse the marketplace
-                      </Link>
-                    ) : (
-                      <Link href="/business" onClick={close} className={`${row} font-bold`}>
-                        My store
-                      </Link>
-                    )}
-                    <Link href="/start-shopping" onClick={close} className={row}>
-                      Also shop
-                    </Link>
-                  </>
-                )}
-                <Link href="/edit-profile" onClick={close} className={row}>
-                  Edit profile
-                </Link>
+                ))}
               </div>
 
               <div className="mt-2 border-t border-line pt-2 sm:mt-1">
