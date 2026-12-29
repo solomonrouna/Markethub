@@ -18,6 +18,7 @@ import type * as health from "../health.js";
 import type * as likes from "../likes.js";
 import type * as notification from "../notification.js";
 import type * as notify from "../notify.js";
+import type * as orders from "../orders.js";
 import type * as owner from "../owner.js";
 import type * as pricing from "../pricing.js";
 import type * as product from "../product.js";
@@ -43,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   likes: typeof likes;
   notification: typeof notification;
   notify: typeof notify;
+  orders: typeof orders;
   owner: typeof owner;
   pricing: typeof pricing;
   product: typeof product;

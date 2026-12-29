@@ -57,6 +57,37 @@ export default defineSchema({
     productId: v.id("products"),
     quantity: v.number(),
   }).index("by_userId_productId", ["userId", "productId"]),
+  orders: defineTable({
+    buyerId: v.id("users"),
+    storeId: v.id("stores"),
+    items: v.array(
+      v.object({
+        productId: v.id("products"),
+        name: v.string(),
+        priceKobo: v.number(),
+        quantity: v.number(),
+      }),
+    ),
+    itemsKobo: v.number(),
+    deliveryKobo: v.number(),
+    totalKobo: v.number(),
+    commissionKobo: v.number(),
+    paystackKobo: v.number(),
+    sellerKobo: v.number(),
+    address: v.string(),
+    phone: v.string(),
+    status: v.union(
+      v.literal("placed"),
+      v.literal("preparing"),
+      v.literal("on_the_way"),
+      v.literal("delivered"),
+      v.literal("received"),
+      v.literal("problem"),
+      v.literal("cancelled"),
+    ),
+  })
+    .index("by_buyerId", ["buyerId"])
+    .index("by_storeId", ["storeId"]),
   notifications: defineTable({
     userId: v.id("users"),
     actorId: v.id("users"),

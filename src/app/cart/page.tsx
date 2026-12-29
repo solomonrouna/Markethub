@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
-import { orderMoney } from "../../../convex/pricing";
+import { cartMoney } from "../../../convex/pricing";
 import { formatNaira } from "@/lib/format";
 
 export default function CartPage() {
@@ -38,11 +38,12 @@ export default function CartPage() {
     }
   }
 
-  const count = items?.reduce((sum, item) => sum + Math.min(item.quantity, item.stock), 0) ?? 0;
-  const money = orderMoney(
-    items?.reduce((sum, item) => sum + item.priceKobo * Math.min(item.quantity, item.stock), 0) ?? 0,
-  );
+  const count = items?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
+  const money = cartMoney((items ?? []).filter((item) => item.available));
+  // Checkout only when every item can really be bought
+  const ready = items?.every((item) => item.available && item.quantity <= item.stock) ?? false;
   const step = "size-9 rounded-full border border-line font-bold text-navy transition duration-100 active:scale-90 disabled:opacity-30";
+  const checkout = "block w-full rounded-xl bg-[#4c1d7a] py-3 text-center font-bold text-white transition duration-100";
 
   return (
     <main className="mx-auto min-h-screen w-full max-w-xl px-5 py-6">
@@ -99,19 +100,17 @@ export default function CartPage() {
           </ul>
 
           <div className="mt-4 space-y-2 rounded-2xl border border-line bg-card p-4">
+            <div className="flex justify-between text-sm text-muted"><span>Items</span><span>{formatNaira(money.items)}</span></div>
             <div className="flex justify-between text-sm text-muted">
-              <span>Items</span>
-              <span>{formatNaira(money.items)}</span>
-            </div>
-            <div className="flex justify-between text-sm text-muted">
-              <span>Delivery</span>
+              <span>Delivery ({money.stores} {money.stores === 1 ? "store" : "stores"})</span>
               <span>{formatNaira(money.delivery)}</span>
             </div>
-            <div className="flex justify-between border-t border-line pt-3 text-lg font-bold text-navy">
-              <span>Total</span>
-              <span>{formatNaira(money.total)}</span>
-            </div>
-            <button type="button" disabled className="w-full rounded-xl bg-[#4c1d7a] py-3 font-bold text-white opacity-50">Checkout coming soon</button>
+            <div className="flex justify-between border-t border-line pt-3 text-lg font-bold text-navy"><span>Total</span><span>{formatNaira(money.total)}</span></div>
+            {ready ? (
+              <Link href="/checkout" className={`${checkout} active:scale-[0.98]`}>Checkout</Link>
+            ) : (
+              <p className={`${checkout} opacity-50`}>Fix your cart to check out</p>
+            )}
           </div>
         </>
       )}

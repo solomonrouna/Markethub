@@ -72,6 +72,7 @@ export const list = query({
           name: available ? product.name : "No longer available",
           priceKobo: available ? product.priceKobo : 0,
           stock: available ? product.stock : 0,
+          storeId: store?._id ?? null,
           storeName: store?.name ?? "",
           imageUrl:
             available && product.imageId !== undefined
