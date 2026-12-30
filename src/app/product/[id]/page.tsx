@@ -8,6 +8,7 @@ import { AddToCart } from "@/components/AddToCart";
 import { BackLink } from "@/components/BackLink";
 import { BrandLockup } from "@/components/BrandLockup";
 import { FollowButton } from "@/components/FollowButton";
+import { WhatsAppButton } from "@/components/whatsAppButton";
 import { formatNaira, initialsOf, isNew, timeAgo } from "@/lib/format";
 
 type Props = { params: Promise<{ id: string }> };
@@ -142,6 +143,13 @@ async function ProductDetails({ params }: Props) {
         </div>
 
         <AddToCart productId={product._id} soldOut={soldOut} />
+
+        <div className="mt-3 flex flex-col">
+          <WhatsAppButton
+            storeId={store._id}
+            message={`Hello ${store.name}! Is "${product.name}" (${formatNaira(product.priceKobo)}) still available?`}
+          />
+        </div>
       </div>
     </div>
   );

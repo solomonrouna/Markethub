@@ -7,6 +7,7 @@ import { api } from "../../../../convex/_generated/api";
 import { BackLink } from "@/components/BackLink";
 import { BrandLockup } from "@/components/BrandLockup";
 import { FollowButton } from "@/components/FollowButton";
+import { WhatsAppButton } from "@/components/whatsAppButton";
 import { formatNaira } from "@/lib/format";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -108,8 +109,9 @@ async function StoreDetails({ params }: Props) {
           </div>
         </div>
         <p className="mt-4 break-words text-slate-ink">{store.description}</p>
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
           <FollowButton storeId={store._id} />
+          <WhatsAppButton storeId={store._id} message={`Hello ${store.name}! I found your store on MarketHub.`} />
         </div>
       </div>
 
