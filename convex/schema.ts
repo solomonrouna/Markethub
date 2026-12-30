@@ -23,6 +23,7 @@ export default defineSchema({
     city: v.string(),
     logoId: v.optional(v.id("_storage")),
     followerCount: v.optional(v.number()),
+    whatsapp: v.optional(v.string()),
   })
     .index("by_ownerId", ["ownerId"])
     .index("by_slug", ["slug"])

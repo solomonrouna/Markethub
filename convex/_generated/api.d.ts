@@ -26,6 +26,7 @@ import type * as profiles from "../profiles.js";
 import type * as social from "../social.js";
 import type * as stores from "../stores.js";
 import type * as users from "../users.js";
+import type * as whatsapp from "../whatsapp.js";
 
 import type {
   ApiFromModules,
@@ -52,6 +53,7 @@ declare const fullApi: ApiFromModules<{
   social: typeof social;
   stores: typeof stores;
   users: typeof users;
+  whatsapp: typeof whatsapp;
 }>;
 
 /**
