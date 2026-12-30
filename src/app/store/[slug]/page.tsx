@@ -7,7 +7,7 @@ import { api } from "../../../../convex/_generated/api";
 import { BackLink } from "@/components/BackLink";
 import { BrandLockup } from "@/components/BrandLockup";
 import { FollowButton } from "@/components/FollowButton";
-import { WhatsAppButton } from "@/components/whatsAppButton";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { formatNaira } from "@/lib/format";
 
 type Props = { params: Promise<{ slug: string }> };

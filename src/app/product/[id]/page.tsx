@@ -9,7 +9,7 @@ import { BackLink } from "@/components/BackLink";
 import { FollowButton } from "@/components/FollowButton";
 import { ProductPhoto } from "@/components/ProductPhoto";
 import { ShareButton } from "@/components/ShareButton";
-import { WhatsAppButton } from "@/components/whatsAppButton";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { formatNaira, initialsOf, isNew, timeAgo } from "@/lib/format";
 
 type Props = { params: Promise<{ id: string }> };
