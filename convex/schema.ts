@@ -107,4 +107,8 @@ export default defineSchema({
     .index("by_userId", ["userId"])
     .index("by_userId_read", ["userId", "read"])
     .index("by_userId_actorId_type_productId", ["userId", "actorId", "type", "productId"]),
+  suggestions: defineTable({
+    userId: v.id("users"),
+    text: v.string(),
+  }).index("by_userId", ["userId"]),
 });

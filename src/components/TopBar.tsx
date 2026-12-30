@@ -9,6 +9,7 @@ import { api } from "../../convex/_generated/api";
 import { BrandLockup } from "@/components/BrandLockup";
 import { ModeSwitch } from "@/components/ModeSwitch";
 import { NotificationBell } from "@/components/NotificationBell";
+import { SuggestionBox } from "@/components/SuggestionBox";
 
 export function TopBar({ active }: { active: "shop" | "sell" }) {
   const router = useRouter();
@@ -19,6 +20,7 @@ export function TopBar({ active }: { active: "shop" | "sell" }) {
   const selling = useQuery(api.orders.forStore, isAuthenticated ? {} : "skip");
   const buying = useQuery(api.orders.mine, isAuthenticated ? {} : "skip");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [suggestOpen, setSuggestOpen] = useState(false);
 
   const cartCount = cart?.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
   // Orders waiting for ME to do something
@@ -162,6 +164,16 @@ export function TopBar({ active }: { active: "shop" | "sell" }) {
                     {link.count > 0 ? <span className={badge}>{link.count}</span> : <span aria-hidden="true" className="text-muted">›</span>}
                   </Link>
                 ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    close();
+                    setSuggestOpen(true);
+                  }}
+                  className={row}
+                >
+                  Send a suggestion
+                </button>
               </div>
 
               <div className="mt-2 border-t border-line pt-2 sm:mt-1">
@@ -188,6 +200,8 @@ export function TopBar({ active }: { active: "shop" | "sell" }) {
           <ModeSwitch active={active} />
         </div>
       )}
+
+      {suggestOpen && <SuggestionBox onClose={() => setSuggestOpen(false)} />}
     </header>
   );
 }

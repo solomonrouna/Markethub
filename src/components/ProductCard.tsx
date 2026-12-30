@@ -24,18 +24,18 @@ function stockText(stock: number) {
 // One product card. "now" comes from the page, so every card agrees on the time.
 export function ProductCard({ product: p, now }: { product: ProductCardData; now: number }) {
   return (
-    <div className="relative flex w-full">
+    <div className="reveal relative flex w-full">
       <Link
         href={`/product/${p._id}`}
-        className="flex w-full flex-col overflow-hidden rounded-2xl bg-card shadow-sm transition duration-100 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-gold motion-reduce:transition-none"
+        className="group flex w-full flex-col overflow-hidden rounded-2xl bg-card shadow-sm transition duration-300 ease-out hover:-translate-y-1 hover:shadow-lg active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-gold motion-reduce:transition-none"
       >
-        <div className="relative">
+        <div className="relative overflow-hidden">
           {p.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={p.imageUrl}
               alt={p.name}
-              className={`aspect-[4/5] w-full object-cover ${p.stock === 0 ? "opacity-50" : ""}`}
+              className={`aspect-[4/5] w-full object-cover transition duration-700 ease-out motion-safe:group-hover:scale-105 ${p.stock === 0 ? "opacity-50" : ""}`}
             />
           ) : (
             <div aria-hidden="true" className="flex aspect-[4/5] w-full items-center justify-center bg-ivory-deep text-sm text-muted">
