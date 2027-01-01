@@ -10,6 +10,7 @@ import { formatNaira } from "@/lib/format";
 const MESSAGES: Record<string, string> = {
   BAD_ADDRESS: "Please type your full delivery address.",
   BAD_PHONE: "Please check your phone number.",
+  TOO_MANY_ORDERS: 'You have placed many orders in the last hour. Please try again later.',
   NOT_ENOUGH_STOCK: "An item doesn't have enough stock now. Check your cart.",
   NO_PRODUCT: "An item is no longer available. Remove it from your cart.",
   EMPTY_CART: "Your cart is empty.",
