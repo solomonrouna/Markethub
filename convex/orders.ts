@@ -24,6 +24,12 @@ export const place = mutation({
       .take(30);
     if (cart.length === 0) return { error: "EMPTY_CART" };
 
+    const recent = await ctx.db
+      .query('orders')
+      .withIndex('by_buyerId', (q) => q.eq('buyerId', userId).gt('_creationTime', Date.now() - 60 * 60 * 1000))
+      .take(10);
+    if (recent.length >= 10) return { error: 'TOO_MANY_ORDERS' };
+
     // Check every item first, so we never save half an order
     const lines = [];
     for (const row of cart) {
